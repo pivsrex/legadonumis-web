@@ -82,29 +82,46 @@ async function manejarLicenciaCreada(data, db) {
 
   if (!clave) return new Response('ok')
 
+  // Completa la fila que `payment.succeeded` haya dejado a medias, buscándola por
+  // el identificador del pago. Devuelve cuántas filas tocó.
+  const completarPendiente = async () => {
+    const r = await db
+      .prepare(
+        `UPDATE licencias
+            SET license_key = ?1, customer_id = ?2, dodo_lic_id = ?3, estado = 'activa'
+          WHERE payment_id = ?4 AND license_key IS NULL`,
+      )
+      .bind(clave, customerId, dodoLicId, paymentId)
+      .run()
+    return r.meta.changes
+  }
+
   // Paso 1: completar fila pendiente si payment.succeeded llegó antes.
-  const rPendiente = await db
-    .prepare(
-      `UPDATE licencias
-          SET license_key = ?1, customer_id = ?2, dodo_lic_id = ?3, estado = 'activa'
-        WHERE payment_id = ?4 AND license_key IS NULL`,
-    )
-    .bind(clave, customerId, dodoLicId, paymentId)
-    .run()
+  const tocadas = await completarPendiente()
 
   // Paso 2: si no había fila pendiente, insertar o completar por license_key.
-  if (rPendiente.meta.changes === 0) {
-    await db
-      .prepare(
-        `INSERT INTO licencias (license_key, creditos, iniciales_otorgados, estado, customer_id, payment_id, dodo_lic_id)
-         VALUES (?1, 0, 0, 'activa', ?2, ?3, ?4)
-         ON CONFLICT (license_key) DO UPDATE SET
-           customer_id = COALESCE(excluded.customer_id, licencias.customer_id),
-           payment_id  = COALESCE(excluded.payment_id,  licencias.payment_id),
-           dodo_lic_id = COALESCE(excluded.dodo_lic_id, licencias.dodo_lic_id)`,
-      )
-      .bind(clave, customerId, paymentId, dodoLicId)
-      .run()
+  if (tocadas === 0) {
+    try {
+      await db
+        .prepare(
+          `INSERT INTO licencias (license_key, creditos, iniciales_otorgados, estado, customer_id, payment_id, dodo_lic_id)
+           VALUES (?1, 0, 0, 'activa', ?2, ?3, ?4)
+           ON CONFLICT (license_key) DO UPDATE SET
+             customer_id = COALESCE(excluded.customer_id, licencias.customer_id),
+             payment_id  = COALESCE(excluded.payment_id,  licencias.payment_id),
+             dodo_lic_id = COALESCE(excluded.dodo_lic_id, licencias.dodo_lic_id)`,
+        )
+        .bind(clave, customerId, paymentId, dodoLicId)
+        .run()
+    } catch (err) {
+      // Carrera con `payment.succeeded`: los dos avisos de una misma compra
+      // llegan en el mismo segundo. Si el del pago creó su fila entre el paso 1
+      // y este INSERT, el índice único de `payment_id` rechaza la inserción —y
+      // el ON CONFLICT de arriba no la cubre, porque mira `license_key`—. En ese
+      // caso la fila ya está, así que basta completarla.
+      if (await completarPendiente() === 0) throw err
+      console.warn('[dodo-webhook] carrera con payment.succeeded resuelta al completar la fila')
+    }
   }
 
   // Paso 3: abonar créditos iniciales (guarda atómica; idempotente).
