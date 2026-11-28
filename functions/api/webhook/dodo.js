@@ -55,7 +55,19 @@ export async function onRequestPost(context) {
 
     console.warn('[dodo-webhook] tipo no gestionado:', tipo)
     return new Response('ok')
-  } catch {
+  } catch (err) {
+    // El aviso se apuntó en `webhooks_vistos` ANTES de procesarlo, para que dos
+    // entregas simultáneas del mismo no hagan el trabajo dos veces. Si el
+    // proceso falla hay que soltar esa marca: de lo contrario el reintento de
+    // Dodo la encuentra, responde 'ok' sin hacer nada, y el aviso se pierde
+    // para siempre mientras el panel asegura que se entregó bien. Pasó el 28 de
+    // noviembre de 2026 con una licencia que quedó sin clave ni créditos.
+    console.error(`[dodo-webhook] fallo procesando ${tipo} (${webhookId}):`, err)
+    try {
+      await db.prepare(`DELETE FROM webhooks_vistos WHERE webhook_id = ?1`).bind(webhookId).run()
+    } catch (err2) {
+      console.error('[dodo-webhook] no se pudo soltar la marca de idempotencia:', err2)
+    }
     return new Response('DB error', { status: 500 })
   }
 }
@@ -172,7 +184,7 @@ async function enviarCorreoCompra(email, pais, idWebhook, env) {
 async function manejarPagoExitoso(data, db, productoCreditosId, webhookId, env) {
   const paymentId   = data?.payment_id      ?? null
   const email       = data?.customer?.email ?? null
-  const customerId  = data?.customer?.id    ?? null
+  const customerId  = data?.customer?.customer_id ?? null   // NO es `.id`: el aviso lo manda así
   const metadata    = data?.metadata        ?? {}
   const productCart = data?.product_cart    ?? []
 
@@ -271,7 +283,14 @@ async function manejarPagoExitoso(data, db, productoCreditosId, webhookId, env) 
   // Si no existe, crear placeholder con license_key = NULL para que
   // license_key.created la complete cuando llegue.
   const rExistente = await db
-    .prepare(`UPDATE licencias SET email = ?1, customer_id = ?2 WHERE payment_id = ?3`)
+    .prepare(
+      // COALESCE: si este aviso llega sin uno de los dos datos, no borra el que
+      // ya hubiera guardado `license_key.created`.
+      `UPDATE licencias
+          SET email       = COALESCE(?1, email),
+              customer_id = COALESCE(?2, customer_id)
+        WHERE payment_id = ?3`,
+    )
     .bind(email, customerId, paymentId)
     .run()
 
