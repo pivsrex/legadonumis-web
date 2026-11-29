@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Danke für Ihren Kauf — Legado</title>
+  <meta name="description" content="Laden Sie Legado Basis kostenlos herunter. Numismatik-Software für Mac und Windows. Ordnen, dokumentieren und betrachten Sie Ihre Münzsammlung." />
+  <meta name="robots" content="noindex, follow" />
+
+  <link rel="icon" type="image/svg+xml" href="../assets/LogoSoloClaroTrans.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="../styles/tokens.css" />
+
+  <style>
+    body { padding-top: 64px; }
+    a    { color: inherit; text-decoration: none; }
+    button { cursor: pointer; }
+
+    /* ── NAV ─────────────────────────────────────────────────────── */
+    .dl-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 64px;
+      background: rgba(10,9,8,0.92);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border-bottom: 1px solid var(--ds-border-low);
+    }
+    .dl-nav-inner {
+      max-width: 1200px; margin: 0 auto; height: 100%;
+      padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dl-nav-back {
+      font: 400 13px/1 var(--font-body);
+      color: var(--ds-text-mid);
+      transition: color 150ms ease;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dl-nav-back:hover { color: var(--ds-accent); }
+
+    /* ── CONTENEDOR ──────────────────────────────────────────────── */
+    .dl-container {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+    }
+
+    /* ── LAYOUT PRINCIPAL ────────────────────────────────────────── */
+    .dl-main {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - 88px);
+      padding: 10px 0 14px;
+    }
+    .dl-content {
+      max-width: 1040px;
+      margin: auto;
+      width: 100%;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .dl-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .dl-section-h {
+      font: 600 clamp(17px, 2vw, 20px)/1.2 var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--ds-text-high);
+      margin: 0;
+      text-align: center;
+    }
+
+    /* ── IMAGEN DE BIENVENIDA ────────────────────────────────────── */
+    .dl-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+      align-items: stretch;
+    }
+    .dl-card {
+      border: 1px solid rgba(201,168,76,0.55);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      background: rgba(201,168,76,0.05);
+      transition: transform 250ms ease, border-color 250ms ease, box-shadow 250ms ease, background 250ms ease;
+    }
+    .dl-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(201,168,76,0.9);
+      background: rgba(201,168,76,0.08);
+      box-shadow: 0 14px 44px rgba(0,0,0,0.45), 0 0 28px rgba(201,168,76,0.10);
+    }
+    .dl-card-icon { color: var(--ds-accent); }
+    .dl-card-h {
+      font: 600 16px/1.3 var(--font-display);
+      letter-spacing: -0.01em;
+      color: var(--ds-text-high);
+      margin: 0;
+    }
+    .dl-card-desc {
+      font: 400 13px/1.55 var(--font-body);
+      color: var(--ds-text-mid);
+      margin: 0;
+      flex: 1;
+    }
+    .dl-card-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      align-self: center;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font: 600 13px/1 var(--font-display);
+      letter-spacing: -0.01em;
+      transition: transform 200ms ease, background 200ms ease, border-color 200ms ease, color 200ms ease;
+    }
+    .dl-card-btn--gold {
+      background: var(--ds-accent);
+      color: #0a0908;
+      border: none;
+      box-shadow: 0 4px 20px rgba(201,168,76,0.18);
+    }
+    .dl-card-btn--gold:hover { background: var(--ds-accent-hi); transform: translateY(-1px); }
+    .dl-card-btn--outline {
+      background: transparent;
+      border: 1px solid var(--ds-accent-deep);
+      color: var(--ds-accent);
+    }
+    .dl-card-btn--outline:hover { background: rgba(201,168,76,0.08); transform: translateY(-1px); }
+
+    .dl-welcome-img {
+      max-height: 36vh;
+      width: auto;
+      max-width: 100%;
+      border-radius: 10px;
+      display: block;
+      border: 1px solid var(--ds-border-low);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+    }
+    .dl-welcome-h1 {
+      font: 700 clamp(30px, 3.6vw, 42px)/1.12 var(--font-display);
+      letter-spacing: -0.03em;
+      color: var(--ds-text-high);
+      margin: 0;
+      text-align: center;
+    }
+    .dl-welcome-sub {
+      font: 400 16px/1.6 var(--font-body);
+      color: var(--ds-text-mid);
+      margin: 0;
+      text-align: center;
+    }
+
+    /* ── BLOQUE SUSCRIPCIÓN ──────────────────────────────────────── */
+    .dl-sub-label {
+      font: 500 11px/1 var(--font-body);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ds-text-low);
+      margin: 0 0 14px;
+    }
+    .dl-sub-h2 {
+      font: 600 clamp(20px, 2.5vw, 26px)/1.2 var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--ds-text-high);
+      margin: 0 0 12px;
+    }
+    .dl-sub-desc {
+      font: 400 15px/1.65 var(--font-body);
+      color: var(--ds-text-mid);
+      margin: 0 0 28px;
+    }
+
+    /* ── FORMULARIO ──────────────────────────────────────────────── */
+    .dl-form {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .dl-form-row {
+      display: flex; gap: 8px;
+    }
+    .dl-input {
+      flex: 1; min-width: 0;
+      background: var(--ds-bg-2);
+      border: 1px solid var(--ds-border-low);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font: 400 14px/1 var(--font-body);
+      color: var(--ds-text-high);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .dl-input::placeholder { color: var(--ds-text-low); }
+    .dl-input:focus {
+      border-color: var(--ds-accent-deep);
+      box-shadow: 0 0 0 3px var(--ds-accent-ring);
+    }
+    .dl-input-error {
+      border-color: var(--ds-error) !important;
+    }
+    .dl-btn-sub {
+      flex-shrink: 0;
+      background: var(--ds-bg-2);
+      border: 1px solid var(--ds-border-mid);
+      border-radius: 10px;
+      padding: 13px 20px;
+      font: 600 14px/1 var(--font-display);
+      color: var(--ds-text-high);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .dl-btn-sub:hover {
+      background: var(--ds-bg-3);
+      border-color: var(--ds-border-high);
+    }
+    .dl-btn-sub:disabled { opacity: 0.5; cursor: default; }
+
+    /* ── CHECKBOX ─────────────────────────────────────────────────── */
+    .dl-check-wrap {
+      display: flex; gap: 10px; align-items: flex-start;
+      cursor: pointer;
+    }
+    .dl-check-wrap input[type="checkbox"] {
+      width: 16px; height: 16px; flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: var(--ds-accent);
+      cursor: pointer;
+    }
+    .dl-check-text {
+      font: 400 13px/1.55 var(--font-body);
+      color: var(--ds-text-mid);
+    }
+
+    /* ── MENSAJES DE ESTADO ──────────────────────────────────────── */
+    .dl-msg {
+      display: none; align-items: flex-start; gap: 10px;
+      font: 400 13px/1.5 var(--font-body);
+      padding: 12px 16px; border-radius: 10px;
+    }
+    .dl-msg-ok {
+      background: rgba(34,197,94,0.07);
+      border: 1px solid rgba(34,197,94,0.18);
+      color: #4ade80;
+    }
+    .dl-msg-err {
+      background: rgba(239,68,68,0.07);
+      border: 1px solid rgba(239,68,68,0.18);
+      color: #f87171;
+    }
+    .dl-msg-visible { display: flex !important; }
+
+    /* ── LEGAL ───────────────────────────────────────────────────── */
+    .dl-legal-note {
+      font: 400 12px/1.65 var(--font-body);
+      color: var(--ds-text-low);
+      margin-top: 16px;
+    }
+    .dl-legal-note a {
+      color: var(--ds-text-mid);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color 150ms ease;
+    }
+    .dl-legal-note a:hover { color: var(--ds-accent); }
+
+    /* ── SEPARADOR ENTRE SUSCRIPCIÓN Y DESCARGA ──────────────────── */
+    .dl-col-sep {
+      border: none;
+      border-top: 1px solid var(--ds-border-low);
+      margin: 16px 0;
+    }
+
+    /* ── BLOQUE DESCARGA ─────────────────────────────────────────── */
+    .dl-cta-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+    .dl-cta-glow {
+      height: 0;
+      overflow: visible;
+      position: relative;
+      pointer-events: none;
+    }
+    .dl-cta-glow::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 44px;
+      transform: translate(-50%, -50%);
+      width: 420px; height: 130px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.1) 0%, transparent 60%);
+      filter: blur(48px);
+      pointer-events: none;
+      animation: dl-glow-breathe 9s ease-in-out infinite;
+    }
+    @keyframes dl-glow-breathe {
+      0%, 100% { opacity: 0.45; }
+      50%       { opacity: 1;   }
+    }
+
+    /* ── BOTONES ─────────────────────────────────────────────────── */
+    .dl-btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      background: var(--ds-accent);
+      color: #0a0908;
+      border: none; border-radius: 12px;
+      padding: 16px 32px;
+      font: 700 17px/1 var(--font-display);
+      letter-spacing: -0.01em;
+      transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease;
+      box-shadow: 0 4px 24px rgba(201,168,76,0.22);
+    }
+    .dl-btn-primary:hover {
+      background: var(--ds-accent-hi);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(201,168,76,0.32);
+    }
+    .dl-btn-primary:active { transform: translateY(0); }
+
+    .dl-hero-os-note {
+      margin-top: 12px;
+      font: 400 13px/1 var(--font-mono);
+      color: var(--ds-text-low);
+    }
+    .dl-hero-alt {
+      margin-top: 8px;
+      font: 400 12px/1 var(--font-body);
+      color: var(--ds-text-low);
+    }
+    .dl-hero-alt a {
+      color: var(--ds-text-mid);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color 150ms ease;
+    }
+    .dl-hero-alt a:hover { color: var(--ds-accent); }
+
+    /* ── NUDGE PRO ───────────────────────────────────────────────── */
+    .dl-pro-nudge {
+      font: 500 18px/1 var(--font-body);
+      color: var(--ds-accent);
+      margin: 28px 0 14px;
+      letter-spacing: 0.01em;
+    }
+    .dl-btn-sec {
+      background: transparent;
+      border: 1px solid var(--ds-border-mid);
+      color: var(--ds-text-mid);
+      box-shadow: none;
+    }
+    .dl-btn-sec:hover {
+      background: var(--ds-bg-2);
+      border-color: var(--ds-border-high);
+      color: var(--ds-text-high);
+      transform: translateY(-2px);
+      box-shadow: none;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────────────── */
+    .dl-footer {
+      border-top: 1px solid var(--ds-border-low);
+      padding: 18px 0 14px;
+      text-align: center;
+    }
+    .dl-footer-links {
+      display: flex; gap: 24px; justify-content: center;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .dl-footer-link {
+      font: 400 13px/1 var(--font-body);
+      color: var(--ds-text-low);
+      transition: color 150ms ease;
+    }
+    .dl-footer-link:hover { color: var(--ds-text-mid); }
+    .dl-footer-copy {
+      font: 400 12px/1 var(--font-mono);
+      color: var(--ds-text-low);
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .dl-cards { grid-template-columns: 1fr; }
+      .dl-main { min-height: 0; padding: 24px 0 40px; }
+    }
+    @media (max-width: 768px) {
+      .dl-content { gap: 14px; }
+      .dl-form-row { flex-direction: column; }
+      .dl-btn-sub { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .dl-content { padding: 0 20px; }
+      .dl-nav-inner { padding: 0 20px; }
+    }
+
+    /* ── FONDO DINÁMICO ─────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 60% at 18% 38%, rgba(201,168,76,0.045) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 80% at 82% 65%, rgba(201,168,76,0.025) 0%, transparent 60%);
+      animation: dl-bg-drift 50s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes dl-bg-drift {
+      0%   { transform: translate(0, 0)          scale(1);     }
+      33%  { transform: translate(-1.5%, 1%)      scale(1.012); }
+      66%  { transform: translate(1%, -0.7%)      scale(0.99);  }
+      100% { transform: translate(-0.8%, 1.5%)   scale(1.006); }
+    }
+
+    .dl-grain {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 9999;
+      opacity: 0.036;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before         { animation: none; }
+      .dl-cta-glow::after  { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg aria-hidden="true" class="dl-grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="dl-grain-filter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#dl-grain-filter)"/>
+  </svg>
+
+  <!-- ── NAV ─────────────────────────────────────────────────────── -->
+  <nav class="dl-nav">
+    <div class="dl-nav-inner">
+      <a href="/de/" style="display:flex; align-items:center;">
+        <img src="../LogoConTituloHorizontalTrans.svg" alt="Legado" style="height:39px; width:auto; display:block;" />
+      </a>
+      <a href="/de/" class="dl-nav-back">← Zurück zur Website</a>
+    </div>
+  </nav>
+
+  <!-- ── CONTENIDO PRINCIPAL ────────────────────────────────────── -->
+    <main class="dl-main">
+    <div class="dl-container">
+      <div class="dl-content">
+
+        <img src="../assets/og-graciaslegado.jpg" alt="Danke für Ihren Kauf" class="dl-welcome-img" loading="eager" />
+
+        <div class="dl-block">
+          <h1 class="dl-welcome-h1">Danke für Ihren Kauf</h1>
+          <p class="dl-welcome-sub" data-compra="pro">Legado Pro gehört Ihnen. Es fehlt nur noch die Aktivierung, und die dauert eine Minute.</p>
+          <p class="dl-welcome-sub" data-compra="creditos" style="display:none;">Ihre Credits sind Ihrer Lizenz bereits gutgeschrieben.</p>
+        </div>
+
+        <div class="dl-cards">
+
+          <div class="dl-card" data-compra="pro">
+            <svg class="dl-card-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 8c-4-1-7-4-7-8V6l7-3z"/><path d="M9 12l2 2l4-4"/></svg>
+            <h2 class="dl-card-h">Ihr Lizenzschlüssel</h2>
+            <p class="dl-card-desc">Er kommt in wenigen Minuten per E-Mail, zusammen mit der Rechnung. Falls Sie ihn nicht sehen, schauen Sie auch im Spam-Ordner nach. Zum Aktivieren öffnen Sie Legado, gehen in die Einstellungen und fügen den Schlüssel ein.</p>
+          </div>
+
+          <div class="dl-card" data-compra="creditos" style="display:none;">
+            <svg class="dl-card-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <h2 class="dl-card-h">Ihre Credits sind schon da</h2>
+            <p class="dl-card-desc">Sie wurden Ihrer Lizenz automatisch gutgeschrieben. Öffnen Sie Legado und gehen Sie in die Einstellungen, dort steht der Kontostand. Falls er noch nicht stimmt, schließen Sie die Anwendung und öffnen Sie sie erneut.</p>
+          </div>
+
+          <div class="dl-card">
+            <svg class="dl-card-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5l5-5"/><path d="M5 19h14"/></svg>
+            <h2 class="dl-card-h">Legado herunterladen</h2>
+            <p class="dl-card-desc">Wenn Sie es noch nicht installiert haben, laden Sie es auf der Startseite herunter: Die Schaltfläche erkennt Ihr System und bietet die passende Version an.</p>
+            <a class="dl-card-btn dl-card-btn--gold" href="/de/">Zum Download</a>
+          </div>
+
+          <div class="dl-card">
+            <svg class="dl-card-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13"/><path d="M12 6v13"/><path d="M21 6v13"/>
+            </svg>
+            <h2 class="dl-card-h">Lesen Sie die Kurzanleitung</h2>
+            <p class="dl-card-desc">In fünf Minuten startklar: das erste Exemplar anlegen, die Sammlung aus Excel importieren, Fotos hinzufügen und die Daten mit Sicherungskopien schützen. Für einen guten Anfang.</p>
+            <a class="dl-card-btn dl-card-btn--gold" href="../assets/kurzanleitung-legado.pdf" target="_blank" rel="noopener">Anleitung öffnen (PDF)</a>
+          </div>
+
+        </div>
+
+        <p class="dl-legal-note" data-compra="pro" style="text-align:center; margin-top:36px; font-size:15px; color:var(--ds-text-mid);">Nach zehn Minuten noch nichts im Postfach? Schreiben Sie an <a style="color:var(--ds-accent);" href="mailto:contacto@legadonumis.com">contacto@legadonumis.com</a>, ich kümmere mich darum.</p>
+        <p class="dl-legal-note" data-compra="creditos" style="text-align:center; margin-top:36px; font-size:15px; color:var(--ds-text-mid); display:none;">Die Credits erscheinen nach zehn Minuten immer noch nicht? Schreiben Sie an <a style="color:var(--ds-accent);" href="mailto:contacto@legadonumis.com">contacto@legadonumis.com</a>, ich kümmere mich darum.</p>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+  <footer class="dl-footer">
+    <div class="dl-container">
+      <div class="dl-footer-links">
+        <a href="/de/"                        class="dl-footer-link">Startseite</a>
+        <a href="/de/#workflow"               class="dl-footer-link">Funktionen</a>
+        <a href="/de/#versiones"              class="dl-footer-link">Preise</a>
+        <a href="/de/#faq"                    class="dl-footer-link">Fragen</a>
+        <a href="/de/datenschutz.html"            class="dl-footer-link">Datenschutz</a>
+        <a href="/de/nutzungsbedingungen.html"              class="dl-footer-link">Bedingungen</a>
+        <a href="/de/erstattung.html"      class="dl-footer-link">Erstattungsrichtlinie</a>
+        <a href="mailto:contacto@legadonumis.com" class="dl-footer-link">Kontakt</a>
+      </div>
+      <p class="dl-footer-copy">© 2026 Legado · legadonumis.com · Alle Rechte vorbehalten</p>
+    </div>
+  </footer>
+
+  <script>
+    // La compra del paquete de créditos aterriza aquí con ?c=1 y cambia dos
+    // bloques: quien compra créditos ya tiene licencia y no necesita activarla.
+    (function () {
+      if (new URLSearchParams(location.search).get('c') !== '1') return;
+      document.querySelectorAll('[data-compra="pro"]').forEach(function (el) { el.style.display = 'none'; });
+      document.querySelectorAll('[data-compra="creditos"]').forEach(function (el) { el.style.display = ''; });
+    })();
+  </script>
+
+</body>
+</html>
