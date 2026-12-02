@@ -1,4 +1,4 @@
-export const CURRENT_VERSION = '1.1.1'
+export const CURRENT_VERSION = '1.1.2'
 // URL del checkout de Legado Pro.
 // null = la web no ofrece compra: los botones de Pro llevan a la descarga gratuita.
 // Cuando haya pasarela aprobada, basta poner aquí la dirección del checkout para
