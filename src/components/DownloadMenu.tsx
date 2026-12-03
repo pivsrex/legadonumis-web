@@ -37,7 +37,7 @@ export default function DownloadMenu({ labels, btnStyle, center, children }: Pro
       </a>
       <div className={`lg-dl-menu${center ? ' center' : ''}`} role="menu">
         {COMPRA_ABIERTA ? (
-          <a className="lg-dl-item pro" href={urlCompraPro()} role="menuitem">
+          <a className="lg-dl-item pro" href={urlCompraPro()} target="_blank" rel="noopener noreferrer" role="menuitem">
             <strong>{labels.pro}</strong>
             <span>{labels.proSub}</span>
           </a>

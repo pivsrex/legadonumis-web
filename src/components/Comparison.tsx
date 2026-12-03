@@ -128,7 +128,7 @@ export default function Comparison({ content: C, lang }: Props) {
                       <span style={{ font: '400 11px/1.4 var(--font-body)', color: 'var(--ds-text-mid)' }}>{C.comp_payment_note}</span>
                     </div>
                     {COMPRA_ABIERTA ? (
-                      <a href={urlCompraPro()} className="lg-btn-shine" style={s.btnPri}
+                      <a href={urlCompraPro()} target="_blank" rel="noopener noreferrer" className="lg-btn-shine" style={s.btnPri}
                         onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
                         onMouseLeave={e => (e.currentTarget.style.opacity = '1')}>
                         <span className="comp-icon-mac"><AppleIcon size={15} /></span>
@@ -234,7 +234,7 @@ export default function Comparison({ content: C, lang }: Props) {
               )}
               {tab === 'pro' && (
                 COMPRA_ABIERTA ? (
-                  <a href={urlCompraPro()} className="lg-btn-shine" style={{ ...s.btnPri, display: 'flex' }}>
+                  <a href={urlCompraPro()} target="_blank" rel="noopener noreferrer" className="lg-btn-shine" style={{ ...s.btnPri, display: 'flex' }}>
                     <span className="comp-icon-mac"><AppleIcon size={15} /></span>
                     <span className="comp-icon-win"><WindowsIcon size={15} /></span>
                     {C.comp_plan_pro_cta}
