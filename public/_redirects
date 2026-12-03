@@ -3,34 +3,44 @@
 # La aplicación Legado apunta SIEMPRE aquí, nunca a la pasarela de pago. Las
 # direcciones van compiladas dentro de la app, así que cambiar el destino en
 # este fichero tiene efecto inmediato sobre todas las copias ya instaladas,
-# sin publicar una versión nueva.
+# sin publicar una versión nueva. Si una compra real sale mal, se cierra la
+# tienda devolviendo estos destinos a /#versiones y desplegando.
 #
 # El salto es un 302 y no muestra ninguna página: el usuario pulsa «Comprar»
-# en la aplicación y lo que ve es el destino.
+# en la aplicación y lo que ve es el checkout.
 #
-# El último segmento es el idioma de la aplicación, no el del navegador. Sin
-# él, la web decidiría por su cuenta y alguien con Legado en alemán y Chrome
-# en inglés aterrizaría en la página inglesa. El español necesita `?lang=es`
-# porque su portada vive en la raíz, y la raíz elige idioma sola: ese
-# parámetro le dice que no lo haga (ver functions/_middleware.js).
+# El último segmento del path es el idioma de la aplicación, no el del
+# navegador, y sirve para una sola cosa: elegir a qué página de gracias vuelve
+# el comprador. El idioma del checkout no se puede forzar — comprobado el 29 de
+# noviembre de 2026: Dodo lo pinta en el idioma del navegador, y la dirección
+# de facturación se escribe después. Por eso las cuatro líneas de cada grupo
+# llevan el mismo enlace de pago y solo se diferencian en redirect_url.
 #
-# QUÉ HAY QUE CAMBIAR EL DÍA DE LANZAMIENTO (ver docs/dia-de-lanzamiento.md en
-# el repositorio de la aplicación): sustituir los destinos por las direcciones
-# de pago de Dodo en MODO REAL, cada una con showCurrencySelector=false. Si el
-# checkout de Dodo admite un parámetro de idioma, usarlo en cada línea; si no,
-# las cuatro de cada grupo apuntarán al mismo sitio y el idioma del path pasa
-# a no servir de nada, lo cual no estorba.
+# showCurrencySelector=false no es un adorno: sin él, el checkout enseña todas
+# las monedas con su precio al lado, un español ve «99 €» y justo debajo
+# «99 $» —unos 90 €—, y las reglas de 99 € y 89 £ solo se le cobran a quien no
+# se fija.
+#
+# El ?c=1 de las líneas de créditos va codificado (%3Fc%3D1) porque viaja
+# DENTRO de otra dirección: sin codificar, la pasarela lo leería como un
+# parámetro suyo. Ese parámetro cambia el texto de la página de gracias a
+# «tus créditos ya están abonados».
+#
+# Productos de MODO REAL (2 de diciembre de 2026):
+#   Legado Pro            pdt_0NtDPhHGgjt1VIiLKQV9r
+#   200 créditos de IA    pdt_0NtDPj8mWyWMOwGt0Rw7b
 
-/comprar/es    /?lang=es#versiones   302
-/comprar/en    /en/#versiones        302
-/comprar/fr    /fr/#versiones        302
-/comprar/de    /de/#versiones        302
+/comprar/es    https://checkout.dodopayments.com/buy/pdt_0NtDPhHGgjt1VIiLKQV9r?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fgracias.html         302
+/comprar/en    https://checkout.dodopayments.com/buy/pdt_0NtDPhHGgjt1VIiLKQV9r?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fen%2Fthank-you.html  302
+/comprar/fr    https://checkout.dodopayments.com/buy/pdt_0NtDPhHGgjt1VIiLKQV9r?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Ffr%2Fmerci.html      302
+/comprar/de    https://checkout.dodopayments.com/buy/pdt_0NtDPhHGgjt1VIiLKQV9r?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fde%2Fdanke.html      302
 
-/creditos/es   /?lang=es#versiones   302
-/creditos/en   /en/#versiones        302
-/creditos/fr   /fr/#versiones        302
-/creditos/de   /de/#versiones        302
+/creditos/es   https://checkout.dodopayments.com/buy/pdt_0NtDPj8mWyWMOwGt0Rw7b?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fgracias.html%3Fc%3D1         302
+/creditos/en   https://checkout.dodopayments.com/buy/pdt_0NtDPj8mWyWMOwGt0Rw7b?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fen%2Fthank-you.html%3Fc%3D1  302
+/creditos/fr   https://checkout.dodopayments.com/buy/pdt_0NtDPj8mWyWMOwGt0Rw7b?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Ffr%2Fmerci.html%3Fc%3D1      302
+/creditos/de   https://checkout.dodopayments.com/buy/pdt_0NtDPj8mWyWMOwGt0Rw7b?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fde%2Fdanke.html%3Fc%3D1      302
 
-# Sin idioma: las usa la 1.0.52 de pruebas, que ya está instalada. No quitar.
-/comprar       /#versiones           302
-/creditos      /#versiones           302
+# Sin idioma: las usan las versiones anteriores a la 1.1, que ya están
+# instaladas. No quitar. Vuelven a la página de gracias en español.
+/comprar       https://checkout.dodopayments.com/buy/pdt_0NtDPhHGgjt1VIiLKQV9r?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fgracias.html         302
+/creditos      https://checkout.dodopayments.com/buy/pdt_0NtDPj8mWyWMOwGt0Rw7b?quantity=1&showCurrencySelector=false&redirect_url=https%3A%2F%2Flegadonumis.com%2Fgracias.html%3Fc%3D1  302
