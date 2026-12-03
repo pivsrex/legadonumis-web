@@ -19,7 +19,11 @@ function FAQCard({ q, a, open, onToggle }: { q: string; a: string; open: boolean
           background: 'transparent', border: 'none', cursor: 'pointer', padding: '22px 24px',
         }}
       >
-        <span style={{ font: '500 15px/1.4 var(--font-body)', color: 'var(--ds-text-high)', flex: 1 }}>{q}</span>
+        {/* minHeight de dos líneas (2 × 1.4em): las preguntas de una línea y las de dos
+            ocupan lo mismo, así que las dos columnas no se desalinean cuando una pregunta
+            es más larga en un idioma —el alemán y el francés tienen varias—. Si alguna
+            llegara a necesitar tres líneas, habría que subir este valor. */}
+        <span style={{ font: '500 15px/1.4 var(--font-body)', color: 'var(--ds-text-high)', flex: 1, minHeight: '2.8em', display: 'flex', alignItems: 'center' }}>{q}</span>
         <span style={{ flexShrink: 0, color: 'var(--ds-text-mid)', lineHeight: 0 }}>
           {open ? <MinusIcon size={16} /> : <PlusIcon size={16} />}
         </span>
