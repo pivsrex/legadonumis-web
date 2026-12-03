@@ -17,6 +17,7 @@ export async function onRequestGet(context) {
 
   let currency
   if (pais === 'GB') currency = 'GBP'
+  else if (pais === 'CH' || pais === 'LI') currency = 'CHF'
   else if (PAISES_EURO.has(pais)) currency = 'EUR'
   else currency = 'USD'
 

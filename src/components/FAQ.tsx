@@ -55,6 +55,7 @@ export default function FAQ({ content: C }: Props) {
     { q: C.faq9_q, a: C.faq9_a },
     { q: C.faq10_q, a: C.faq10_a },
     { q: C.faq11_q, a: C.faq11_a },
+    { q: C.faq12_q, a: C.faq12_a },
   ]
 
   const left  = items.filter((_, i) => i % 2 === 0)

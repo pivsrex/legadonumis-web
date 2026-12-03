@@ -28,5 +28,5 @@ export const DISCOUNT_CODE = 'LEGADOGAME'
 // Precios de Legado Pro por moneda. DEBEN COINCIDIR con las reglas de
 // Localized Pricing del producto en la pasarela: si cambias uno, cambia
 // también el otro o la web prometerá una cifra y el checkout cobrará otra.
-// USD es el precio base: se aplica a todo el que no caiga en EUR ni en GBP.
-export const PRECIOS = { USD: 99, EUR: 99, GBP: 89 } as const
+// USD es el precio base: se aplica a todo el que no caiga en EUR, GBP ni CHF.
+export const PRECIOS = { USD: 99, EUR: 99, GBP: 89, CHF: 89 } as const

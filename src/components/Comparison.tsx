@@ -25,7 +25,7 @@ function Cell({ value }: { value: CompRow['basico'] }) {
 
 export default function Comparison({ content: C, lang }: Props) {
   const [tab, setTab] = useState<'basico' | 'pro'>('pro')
-  const [moneda, setMoneda] = useState<'USD' | 'EUR' | 'GBP'>(lang === 'en' ? 'USD' : 'EUR')
+  const [moneda, setMoneda] = useState<'USD' | 'EUR' | 'GBP' | 'CHF'>(lang === 'en' ? 'USD' : 'EUR')
 
   // La página estática muestra el precio por defecto según idioma.
   // Esta llamada solo corrige los casos cruzados (p. ej. un hispanohablante
@@ -34,8 +34,8 @@ export default function Comparison({ content: C, lang }: Props) {
     fetch('/api/moneda')
       .then(r => r.ok ? r.json() : null)
       .then((data: { currency?: string } | null) => {
-        if (data?.currency === 'EUR' || data?.currency === 'GBP' || data?.currency === 'USD') {
-          setMoneda(data.currency as 'USD' | 'EUR' | 'GBP')
+        if (data?.currency === 'EUR' || data?.currency === 'GBP' || data?.currency === 'USD' || data?.currency === 'CHF') {
+          setMoneda(data.currency as 'USD' | 'EUR' | 'GBP' | 'CHF')
         }
       })
       .catch(() => {})
@@ -64,9 +64,9 @@ export default function Comparison({ content: C, lang }: Props) {
     btnSec: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '11px 16px', minHeight: ALTO_BOTON, width: '100%', boxSizing: 'border-box' as const, borderRadius: 10, background: 'transparent', color: 'var(--ds-text-high)', border: '1px solid var(--ds-border-mid)', font: '600 14px/1.3 var(--font-display)', letterSpacing: '-0.01em', textDecoration: 'none', whiteSpace: 'pre-line' as const, textAlign: 'center' as const },
   }
 
-  function formatPrecio(currency: 'USD' | 'EUR' | 'GBP') {
+  function formatPrecio(currency: 'USD' | 'EUR' | 'GBP' | 'CHF') {
     const n = PRECIOS[currency]
-    const tmpl = currency === 'USD' ? C.precio_usd : currency === 'EUR' ? C.precio_eur : C.precio_gbp
+    const tmpl = currency === 'USD' ? C.precio_usd : currency === 'EUR' ? C.precio_eur : currency === 'GBP' ? C.precio_gbp : C.precio_chf
     return tmpl.replace('{n}', String(n))
   }
 
@@ -292,8 +292,8 @@ export default function Comparison({ content: C, lang }: Props) {
 
         <RevealWrapper delay={200}>
           <div style={{ maxWidth: 900, margin: '16px auto 0', padding: '0 4px' }}>
-            <p style={{ font: '400 13px/1.7 var(--font-body)', color: 'var(--ds-text-low)', margin: 0 }}>{C.comp_footnote1}</p>
-            {C.comp_footnote2 && <p style={{ font: '400 13px/1.7 var(--font-body)', color: 'var(--ds-text-low)', margin: '2px 0 0' }}>{C.comp_footnote2}</p>}
+            <p style={{ font: '400 13px/1.7 var(--font-body)', color: 'var(--ds-text-mid)', margin: 0 }}>{C.comp_footnote1}</p>
+            {C.comp_footnote2 && <p style={{ font: '400 13px/1.7 var(--font-body)', color: 'var(--ds-text-mid)', margin: '2px 0 0' }}>{C.comp_footnote2}</p>}
           </div>
         </RevealWrapper>
       </div>

@@ -82,6 +82,8 @@ export interface Content {
   faq10_a: string
   faq11_q: string
   faq11_a: string
+  faq12_q: string
+  faq12_a: string
   comp_h2: string
   comp_sub: string
   cta_titulo: string
@@ -144,6 +146,7 @@ export interface Content {
   precio_usd: string
   precio_eur: string
   precio_gbp: string
+  precio_chf: string
   comp_plan_pro_cta: string
   comp_plan_pro_cta_sub: string
   comp_footnote1: string
