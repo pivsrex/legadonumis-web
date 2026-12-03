@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { CheckIcon, AppleIcon, WindowsIcon } from './icons'
 import { br, RevealWrapper } from '../utils/text'
-import { URL_COMPRA_PRO, MAC_URL, WIN_URL, PRECIOS } from '../config'
+import { COMPRA_ABIERTA, urlCompraPro, MAC_URL, WIN_URL, PRECIOS } from '../config'
 import { descargaActual } from '../langs'
 import type { Content, CompRow } from '../content/types'
 
@@ -127,8 +127,8 @@ export default function Comparison({ content: C, lang }: Props) {
                       <span style={{ font: '400 12px/1.4 var(--font-body)', color: 'var(--ds-accent)' }}>{C.comp_license_devices}</span>
                       <span style={{ font: '400 11px/1.4 var(--font-body)', color: 'var(--ds-text-mid)' }}>{C.comp_payment_note}</span>
                     </div>
-                    {URL_COMPRA_PRO ? (
-                      <a href={URL_COMPRA_PRO} className="lg-btn-shine" style={s.btnPri}
+                    {COMPRA_ABIERTA ? (
+                      <a href={urlCompraPro()} className="lg-btn-shine" style={s.btnPri}
                         onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
                         onMouseLeave={e => (e.currentTarget.style.opacity = '1')}>
                         <span className="comp-icon-mac"><AppleIcon size={15} /></span>
@@ -233,8 +233,8 @@ export default function Comparison({ content: C, lang }: Props) {
                 </div>
               )}
               {tab === 'pro' && (
-                URL_COMPRA_PRO ? (
-                  <a href={URL_COMPRA_PRO} className="lg-btn-shine" style={{ ...s.btnPri, display: 'flex' }}>
+                COMPRA_ABIERTA ? (
+                  <a href={urlCompraPro()} className="lg-btn-shine" style={{ ...s.btnPri, display: 'flex' }}>
                     <span className="comp-icon-mac"><AppleIcon size={15} /></span>
                     <span className="comp-icon-win"><WindowsIcon size={15} /></span>
                     {C.comp_plan_pro_cta}

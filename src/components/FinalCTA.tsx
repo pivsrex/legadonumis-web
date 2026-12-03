@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { RevealWrapper } from '../utils/text'
-import { DISCOUNT_CODE, URL_COMPRA_PRO } from '../config'
+import { DISCOUNT_CODE, COMPRA_ABIERTA } from '../config'
 import type { Content } from '../content/types'
 
 interface Props { content: Content }
@@ -222,7 +222,7 @@ export default function FinalCTA({ content: C }: Props) {
                 <p style={{ font: '600 15px/1 var(--font-display)', color: 'var(--ds-accent)', margin: 0, letterSpacing: '0.02em' }}>
                   {C.cta_puzzle_done}
                 </p>
-                {URL_COMPRA_PRO ? (
+                {COMPRA_ABIERTA ? (
                   <>
                     <p style={{ font: '400 13px/1.5 var(--font-body)', color: 'var(--ds-text-mid)', margin: 0 }}>
                       {C.cta_discount_label}

@@ -1,4 +1,4 @@
-import { URL_COMPRA_PRO, MAC_URL, WIN_URL } from '../config'
+import { COMPRA_ABIERTA, urlCompraPro, MAC_URL, WIN_URL } from '../config'
 import type { CSSProperties, ReactNode } from 'react'
 
 /* Botón de descarga con menú desplegable Básico/Pro.
@@ -36,8 +36,8 @@ export default function DownloadMenu({ labels, btnStyle, center, children }: Pro
         </svg>
       </a>
       <div className={`lg-dl-menu${center ? ' center' : ''}`} role="menu">
-        {URL_COMPRA_PRO ? (
-          <a className="lg-dl-item pro" href={URL_COMPRA_PRO} role="menuitem">
+        {COMPRA_ABIERTA ? (
+          <a className="lg-dl-item pro" href={urlCompraPro()} role="menuitem">
             <strong>{labels.pro}</strong>
             <span>{labels.proSub}</span>
           </a>
