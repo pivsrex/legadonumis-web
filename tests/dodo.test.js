@@ -123,13 +123,15 @@ function crearDbMock() {
       return { meta: { changes: 0 } }
     }
 
-    // Q5 — añadir email a licencia existente por payment_id
-    if (s.includes('SET email = ?1, customer_id = ?2 WHERE payment_id')) {
+    // Q5 — añadir email y customer_id a la fila existente, por payment_id.
+    // El worker los guarda con COALESCE: un aviso que llegue sin uno de los dos
+    // no borra el que hubiera puesto license_key.created.
+    if (s.startsWith('UPDATE licencias') && s.includes('SET email') && s.includes('WHERE payment_id')) {
       const [email, customerId, paymentId] = args
       for (const row of store.licencias.values()) {
         if (row.payment_id === paymentId) {
-          row.email       = email
-          row.customer_id = customerId
+          row.email       = email      ?? row.email
+          row.customer_id = customerId ?? row.customer_id
           return { meta: { changes: 1 } }
         }
       }
@@ -144,6 +146,13 @@ function crearDbMock() {
         estado: 'activa', email, customer_id: customerId, payment_id: paymentId, dodo_lic_id: null,
       })
       return { meta: { changes: 1 } }
+    }
+
+    // Q7 — soltar la marca de idempotencia cuando el proceso ha fallado
+    if (s.startsWith('DELETE FROM webhooks_vistos')) {
+      const [id] = args
+      const estaba = store.webhooks.delete(id)
+      return { meta: { changes: estaba ? 1 : 0 } }
     }
 
     // Q8 — abonar pack de créditos
@@ -172,8 +181,10 @@ function crearDbMock() {
       return { meta: { changes: 0 } }
     }
 
-    console.warn('[MockDB] SQL no reconocida:', s.slice(0, 80))
-    return { meta: { changes: 0 } }
+    // Si el worker cambia el texto de una sentencia, esto salta en la cara. Antes
+    // se avisaba por consola y se devolvía «no cambié nada», que es como dos
+    // pruebas se quedaron en rojo describiendo un comportamiento ya inexistente.
+    throw new Error('[MockDB] run(): SQL no reconocida: ' + s)
   }
 
   function first(sql, args) {
@@ -187,7 +198,15 @@ function crearDbMock() {
       }
       return null
     }
-    return null
+
+    // Saldo tras el abono, que el correo de créditos anuncia al comprador
+    if (s.includes('SELECT creditos FROM licencias WHERE license_key')) {
+      const [clave] = args
+      const row = store.licencias.get(clave)
+      return row ? { creditos: row.creditos } : null
+    }
+
+    throw new Error('[MockDB] first(): SQL no reconocida: ' + s)
   }
 
   function all(sql, args) {
@@ -217,8 +236,7 @@ function crearDbMock() {
       return { results: rows }
     }
 
-    console.warn('[MockDB] all() SQL no reconocida:', s.slice(0, 80))
-    return { results: [] }
+    throw new Error('[MockDB] all(): SQL no reconocida: ' + s)
   }
 
   return {
@@ -251,7 +269,7 @@ function payloadPagoLicencia(paymentId, email, billingCountry = undefined) {
     type: 'payment.succeeded',
     data: {
       payment_id: paymentId,
-      customer: { email, id: 'cust_1' },
+      customer: { email, customer_id: 'cust_1' },
       billing: billingCountry ? { country: billingCountry } : undefined,
       metadata: {},
       product_cart: [{ product_id: 'prod_licencia', quantity: 1 }],
@@ -264,7 +282,7 @@ function payloadPagoPack(paymentId, email, metaKey = undefined, customerId = 'cu
     type: 'payment.succeeded',
     data: {
       payment_id: paymentId,
-      customer: { email, id: customerId },
+      customer: { email, customer_id: customerId },
       metadata: metaKey ? { license_key: metaKey } : {},
       product_cart: [{ product_id: 'prod_creditos_200', quantity: 1 }],
     },
@@ -604,5 +622,147 @@ describe('correo de bienvenida en compra de licencia', () => {
     const res  = await onRequestPost(crearContexto({ id: 'wh-mail-err', body, dbMock: db, envExtra: crearEnvLoops() }))
 
     expect(res.status).toBe(200)
+  })
+})
+
+describe('compra de licencia — el aviso de pago no borra lo ya guardado', () => {
+  it('payment.succeeded sin customer_id conserva el que puso license_key.created', async () => {
+    const db    = crearDbMock()
+    const clave = 'clave-coalesce'
+    const payId = 'pay_coalesce'
+
+    await onRequestPost(crearContexto({
+      id: 'wh-co-1', body: JSON.stringify(payloadCreada(clave, payId)), dbMock: db,
+    }))
+
+    const pago = payloadPagoLicencia(payId, 'co@example.com')
+    delete pago.data.customer.customer_id
+    await onRequestPost(crearContexto({
+      id: 'wh-co-2', body: JSON.stringify(pago), dbMock: db,
+    }))
+
+    const fila = db.state.licencias.get(clave)
+    expect(fila?.email).toBe('co@example.com')
+    expect(fila?.customer_id).toBe('cust_1')
+  })
+})
+
+describe('correo propio tras comprar un paquete de créditos', () => {
+  function envLoopsCreditos() {
+    return {
+      LOOPS_API_KEY:        'loops_key',
+      LOOPS_TX_CREDITOS_ES: 'txc_es',
+      LOOPS_TX_CREDITOS_EN: 'txc_en',
+      LOOPS_TX_CREDITOS_FR: 'txc_fr',
+      LOOPS_TX_CREDITOS_DE: 'txc_de',
+    }
+  }
+
+  function dbConLicencia(clave) {
+    const db = crearDbMock()
+    db.state.licencias.set(clave, {
+      license_key: clave, creditos: 100, iniciales_otorgados: 1,
+      estado: 'activa', email: 'pack@example.com',
+      customer_id: 'cust_pack', payment_id: 'pay_orig', dodo_lic_id: null,
+    })
+    return db
+  }
+
+  it('abono correcto → correo en el idioma del país, con lo abonado y el saldo', async () => {
+    const clave     = 'clave-correo-pack'
+    const db        = dbConLicencia(clave)
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    const pago = payloadPagoPack('pay_correo_pack', 'pack@example.com', clave)
+    pago.data.billing = { country: 'DE' }
+    await onRequestPost(crearContexto({
+      id: 'wh-correo-pack', body: JSON.stringify(pago), dbMock: db, envExtra: envLoopsCreditos(),
+    }))
+
+    expect(fetchMock).toHaveBeenCalledOnce()
+    const [url, opts] = fetchMock.mock.calls[0]
+    expect(url).toBe('https://app.loops.so/api/v1/transactional')
+    expect(opts.headers['Idempotency-Key']).toBe('wh-correo-pack')
+    const sent = JSON.parse(opts.body)
+    expect(sent.transactionalId).toBe('txc_de')
+    expect(sent.email).toBe('pack@example.com')
+    expect(sent.dataVariables.abonados).toBe(CREDITOS_PACK_200)
+    expect(sent.dataVariables.creditos).toBe(100 + CREDITOS_PACK_200)
+  })
+
+  it('dos paquetes en la misma compra → el correo anuncia el doble', async () => {
+    const clave     = 'clave-correo-doble'
+    const db        = dbConLicencia(clave)
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    const pago = payloadPagoPack('pay_correo_doble', 'pack@example.com', clave)
+    pago.data.product_cart[0].quantity = 2
+    await onRequestPost(crearContexto({
+      id: 'wh-correo-doble', body: JSON.stringify(pago), dbMock: db, envExtra: envLoopsCreditos(),
+    }))
+
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.dataVariables.abonados).toBe(CREDITOS_PACK_200 * 2)
+    expect(sent.dataVariables.creditos).toBe(100 + CREDITOS_PACK_200 * 2)
+  })
+
+  it('sin país de facturación → el correo sale en inglés', async () => {
+    const clave     = 'clave-correo-sinpais'
+    const db        = dbConLicencia(clave)
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    const pago = payloadPagoPack('pay_correo_sinpais', 'pack@example.com', clave)
+    await onRequestPost(crearContexto({
+      id: 'wh-correo-sinpais', body: JSON.stringify(pago), dbMock: db, envExtra: envLoopsCreditos(),
+    }))
+
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.transactionalId).toBe('txc_en')
+  })
+
+  it('pack sin licencia identificable → no se envía ningún correo', async () => {
+    const db        = crearDbMock()
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    const pago = payloadPagoPack('pay_correo_huerfano', 'desconocido@example.com')
+    await onRequestPost(crearContexto({
+      id: 'wh-correo-huerfano', body: JSON.stringify(pago), dbMock: db, envExtra: envLoopsCreditos(),
+    }))
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(db.state.compras.length).toBe(1)
+  })
+
+  it('Loops falla → responde 200 y los créditos quedan abonados igualmente', async () => {
+    const clave     = 'clave-correo-falla'
+    const db        = dbConLicencia(clave)
+    global.fetch    = vi.fn().mockRejectedValue(new Error('Network error'))
+
+    const pago = payloadPagoPack('pay_correo_falla', 'pack@example.com', clave)
+    const res  = await onRequestPost(crearContexto({
+      id: 'wh-correo-falla', body: JSON.stringify(pago), dbMock: db, envExtra: envLoopsCreditos(),
+    }))
+
+    expect(res.status).toBe(200)
+    expect(db.state.licencias.get(clave)?.creditos).toBe(100 + CREDITOS_PACK_200)
+  })
+
+  it('sin configuración de Loops → no se intenta ningún envío', async () => {
+    const clave     = 'clave-correo-sinloops'
+    const db        = dbConLicencia(clave)
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    const pago = payloadPagoPack('pay_correo_sinloops', 'pack@example.com', clave)
+    await onRequestPost(crearContexto({
+      id: 'wh-correo-sinloops', body: JSON.stringify(pago), dbMock: db,
+    }))
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(db.state.licencias.get(clave)?.creditos).toBe(100 + CREDITOS_PACK_200)
   })
 })

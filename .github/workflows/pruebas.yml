@@ -1,0 +1,31 @@
+name: Pruebas
+
+# Este repositorio contiene el worker que cobra: el webhook de la pasarela, el
+# abono de créditos y los correos de compra. Un envío a main lo despliega en
+# producción al instante, así que esto no bloquea nada: solo avisa cuando las
+# pruebas se rompen. Hasta el 6 de diciembre de 2026 no había nada que las
+# ejecutara, y dos llevaban en rojo desde el 28 de noviembre sin que se notara.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas unitarias
+        run: npm test
