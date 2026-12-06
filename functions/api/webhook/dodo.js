@@ -160,23 +160,23 @@ export function idiomaPorPais(pais) {
   return 'en'
 }
 
-async function enviarCorreoCompra(email, pais, idWebhook, env) {
+// Envía un correo transaccional de Loops sin romper el flujo si falla.
+// txIds: { es, en, fr, de } con los identificadores de plantilla por idioma.
+// dataVariables: objeto con variables de datos para la plantilla (opcional).
+// nombreCorreo: etiqueta para los mensajes de registro (p. ej. 'bienvenida', 'créditos').
+async function enviarCorreo(email, pais, idWebhook, env, txIds, dataVariables, nombreCorreo) {
   if (!email) {
-    console.warn('[dodo-webhook] correo de bienvenida sin enviar: email del comprador no disponible')
+    console.warn(`[dodo-webhook] correo de ${nombreCorreo} sin enviar: email del comprador no disponible`)
     return
   }
   const idioma = idiomaPorPais(pais)
-  const TX_IDS = {
-    es: env.LOOPS_TX_COMPRA_ES,
-    en: env.LOOPS_TX_COMPRA_EN,
-    fr: env.LOOPS_TX_COMPRA_FR,
-    de: env.LOOPS_TX_COMPRA_DE,
-  }
-  const transactionalId = TX_IDS[idioma]
+  const transactionalId = txIds[idioma]
   if (!transactionalId || !env.LOOPS_API_KEY) {
-    console.warn(`[dodo-webhook] correo de bienvenida sin enviar: falta configuración de Loops (idioma: ${idioma})`)
+    console.warn(`[dodo-webhook] correo de ${nombreCorreo} sin enviar: falta configuración de Loops (idioma: ${idioma})`)
     return
   }
+  const payload = { transactionalId, email }
+  if (dataVariables) payload.dataVariables = dataVariables
   try {
     const res = await fetch('https://app.loops.so/api/v1/transactional', {
       method: 'POST',
@@ -185,17 +185,37 @@ async function enviarCorreoCompra(email, pais, idWebhook, env) {
         'Authorization': 'Bearer ' + env.LOOPS_API_KEY,
         'Idempotency-Key': idWebhook,
       },
-      body: JSON.stringify({ transactionalId, email }),
+      body: JSON.stringify(payload),
     })
     if (res.ok) {
-      console.log(`[dodo-webhook] correo de bienvenida enviado — idioma: ${idioma}, país: ${pais ?? 'desconocido'}`)
+      console.log(`[dodo-webhook] correo de ${nombreCorreo} enviado — idioma: ${idioma}, país: ${pais ?? 'desconocido'}`)
     } else {
       const json = await res.json().catch(() => ({}))
-      console.error(`[dodo-webhook] error Loops al enviar correo de bienvenida — status: ${res.status}, mensaje: ${json.message ?? '(sin mensaje)'}`)
+      console.error(`[dodo-webhook] error Loops al enviar correo de ${nombreCorreo} — status: ${res.status}, mensaje: ${json.message ?? '(sin mensaje)'}`)
     }
   } catch (err) {
-    console.error('[dodo-webhook] excepción al enviar correo de bienvenida:', err?.message ?? err)
+    console.error(`[dodo-webhook] excepción al enviar correo de ${nombreCorreo}:`, err?.message ?? err)
   }
+}
+
+async function enviarCorreoCompra(email, pais, idWebhook, env) {
+  await enviarCorreo(email, pais, idWebhook, env, {
+    es: env.LOOPS_TX_COMPRA_ES,
+    en: env.LOOPS_TX_COMPRA_EN,
+    fr: env.LOOPS_TX_COMPRA_FR,
+    de: env.LOOPS_TX_COMPRA_DE,
+  }, null, 'bienvenida')
+}
+
+// abonados: créditos sumados en esta compra.
+// creditos: saldo total de la licencia tras el abono.
+async function enviarCorreoCreditos(email, pais, idWebhook, env, abonados, creditos) {
+  await enviarCorreo(email, pais, idWebhook, env, {
+    es: env.LOOPS_TX_CREDITOS_ES,
+    en: env.LOOPS_TX_CREDITOS_EN,
+    fr: env.LOOPS_TX_CREDITOS_FR,
+    de: env.LOOPS_TX_CREDITOS_DE,
+  }, { abonados, creditos }, 'créditos')
 }
 
 async function manejarPagoExitoso(data, db, productoCreditosId, webhookId, env) {
@@ -292,6 +312,24 @@ async function manejarPagoExitoso(data, db, productoCreditosId, webhookId, env) 
     }
 
     console.log(`[dodo-webhook] pack ${cantidad}×200 abonado — …${clave.slice(-4)} (criterio: ${criterioBusqueda})`)
+
+    // Este correo existe porque el único mensaje que recibía el comprador de créditos
+    // lo firmaba la pasarela y no Legado. Recuerda al comprador que debe cerrar y
+    // volver a abrir la aplicación — es la duda más probable: el saldo no cambia
+    // en pantalla hasta reiniciar.
+    const rSaldo = await db
+      .prepare(`SELECT creditos FROM licencias WHERE license_key = ?1`)
+      .bind(clave)
+      .first()
+    await enviarCorreoCreditos(
+      email,
+      data?.billing?.country ?? null,
+      webhookId,
+      env,
+      CREDITOS_PACK_200 * cantidad,
+      rSaldo?.creditos ?? null,
+    )
+
     return new Response('ok')
   }
 
