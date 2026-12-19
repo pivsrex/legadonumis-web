@@ -9,6 +9,7 @@ export const en: Content = {
   hero_btn_mac: 'Download',
   hero_btn_win: 'Download',
   hero_mobile_notice: 'Legado is a desktop app.\nVisit this page from your Mac or PC\nto download it.',
+  hero_requisitos: 'macOS 13 or later (Apple silicon) · Windows 10 or later (64-bit)',
 
   pasos_h2:  'Because your collection\ndeserves more than\na simple inventory',
   pasos_sub: 'Legado is the elegant, flexible, and simple way\nto document and showcase your pieces',

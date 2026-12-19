@@ -106,6 +106,17 @@ export default function Hero({ content: C }: Props) {
               <span className="hero-dl-win"><WindowsIcon size={20} /></span>
               {C.hero_btn_mac}
             </DownloadMenu>
+            {/* Requisitos junto al botón: quien no los ve aquí descarga a ciegas
+                y descubre que su Mac no abre la aplicación después de instalar. */}
+            <p style={{
+              font: '400 12.5px/1.5 var(--font-body)',
+              color: 'var(--ds-text-mid)',
+              opacity: 0.75,
+              margin: 0,
+              textAlign: 'center',
+            }}>
+              {C.hero_requisitos}
+            </p>
           </div>
         </div>
 

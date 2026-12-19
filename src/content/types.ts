@@ -18,6 +18,7 @@ export interface Content {
   hero_btn_mac: string
   hero_btn_win: string
   hero_mobile_notice: string
+  hero_requisitos: string
   pasos_h2: string
   pasos_sub: string
   paso1_titulo: string

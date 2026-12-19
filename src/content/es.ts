@@ -9,6 +9,7 @@ export const es: Content = {
   hero_btn_mac: 'Descargar',
   hero_btn_win: 'Descargar',
   hero_mobile_notice: 'Legado es una aplicación de escritorio.\nVisita esta web desde tu Mac o PC\npara descargarla.',
+  hero_requisitos: 'macOS 13 o superior (chip Apple) · Windows 10 o superior (64 bits)',
 
   pasos_h2:  'Porque tu colección\nmerece más que\nun simple inventario',
   pasos_sub: 'Legado es la forma elegante, flexible y sencilla\nde documentar y visualizar tus piezas',

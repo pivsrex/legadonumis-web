@@ -9,6 +9,7 @@ export const fr: Content = {
   hero_btn_mac: 'Télécharger',
   hero_btn_win: 'Télécharger',
   hero_mobile_notice: 'Legado est une application de bureau.\nVisitez ce site depuis votre Mac ou votre PC\npour la télécharger.',
+  hero_requisitos: 'macOS 13 ou version ultérieure (puce Apple) · Windows 10 ou version ultérieure (64 bits)',
 
   pasos_h2:  'Parce que votre collection\nmérite mieux\nqu’un simple inventaire',
   pasos_sub: 'Legado est la façon élégante, souple et simple\nde documenter et de mettre en valeur vos pièces',
