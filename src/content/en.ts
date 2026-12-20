@@ -60,7 +60,7 @@ export const en: Content = {
   faq_titulo: 'Questions?',
   faq_sub:    "We've got answers",
   faq1_q: 'Is Legado only for coin and banknote collectors?',
-  faq1_a: "No. While it's designed specifically for numismatics (coins, banknotes, tokens, and medals), its flexible system makes it easy to adapt to other types of collections.",
+  faq1_a: "No. While it's designed specifically for numismatics (coins, banknotes, tokens, medals and seals), its flexible system makes it easy to adapt to other types of collections.",
   faq2_q: 'Can I use Legado on my phone or tablet?',
   faq2_a: 'For now, the app is desktop-only, available for macOS (Apple Silicon) and Windows (64-bit). It is designed for comfortable work on a large screen — detailed records, side-by-side comparison, maps, and labels. There is no mobile or tablet version yet.',
   faq3_q: 'Can I import an existing collection?',

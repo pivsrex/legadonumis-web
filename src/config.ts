@@ -1,4 +1,4 @@
-export const CURRENT_VERSION = '1.2.0'
+export const CURRENT_VERSION = '1.3.0'
 // ── Interruptor de la tienda ─────────────────────────────────────────────────
 // true  = la compra está abierta: se muestra el botón de compra de Pro.
 // false = tienda cerrada: los botones de Pro llevan a la descarga gratuita

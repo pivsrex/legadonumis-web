@@ -60,7 +60,7 @@ export const fr: Content = {
   faq_titulo: 'Des questions ?',
   faq_sub:    'Voici les réponses aux plus fréquentes',
   faq1_q: 'Legado s’adresse-t-il uniquement aux collectionneurs de monnaies et de billets ?',
-  faq1_a: 'Non. Bien qu’il soit conçu spécifiquement pour la numismatique (monnaies, billets, jetons et médailles), son système souple s’adapte sans peine à d’autres types de collections.',
+  faq1_a: 'Non. Bien qu’il soit conçu spécifiquement pour la numismatique (monnaies, billets, jetons, médailles et sceaux), son système souple s’adapte sans peine à d’autres types de collections.',
   faq2_q: 'Puis-je utiliser Legado sur mobile ou sur tablette ?',
   faq2_a: 'Pour l’instant, l’application est exclusivement de bureau, disponible pour macOS (Apple Silicon) et Windows (64 bits). Elle est pensée pour travailler confortablement devant un grand écran : fiches détaillées, comparaison de pièces, cartes et étiquettes. Il n’existe pas encore de version pour mobile ni pour tablette.',
   faq3_q: 'Puis-je importer une collection existante ?',

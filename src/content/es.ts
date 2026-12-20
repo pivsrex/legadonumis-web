@@ -60,7 +60,7 @@ export const es: Content = {
   faq_titulo: '¿Preguntas?',
   faq_sub:    'Te respondemos las dudas más habituales',
   faq1_q: '¿Es Legado solo para coleccionistas de monedas y billetes?',
-  faq1_a: 'No. Aunque está diseñado específicamente para numismática (monedas, billetes, fichas y medallas), su sistema flexible permite adaptarse fácilmente a otros tipos de colecciones.',
+  faq1_a: 'No. Aunque está diseñado específicamente para numismática (monedas, billetes, fichas, medallas y sellos), su sistema flexible permite adaptarse fácilmente a otros tipos de colecciones.',
   faq2_q: '¿Puedo usar Legado en el móvil o la tablet?',
   faq2_a: 'Por el momento, la aplicación es exclusivamente de escritorio, disponible para macOS (Apple Silicon) y Windows (64 bits). Está diseñada para trabajar con comodidad frente a una pantalla grande: fichas detalladas, comparación de ejemplares, mapas y etiquetas. Todavía no existe versión para móvil ni tablet.',
   faq3_q: '¿Puedo importar una colección existente?',
