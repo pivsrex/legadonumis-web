@@ -327,6 +327,35 @@ error de unicidad. Verificar con `SELECT * FROM licencias` antes de ejecutarlo.
 
 Repetir para `legado-creditos-preview`.
 
+### Columnas `pais` y `bienvenida_enviada` en `licencias` (añadidas diciembre 2026)
+
+`pais` guarda el país de facturación del comprador para elegir el idioma del
+correo de bienvenida aunque el aviso `payment.succeeded` llegue después de
+`license_key.created`. `bienvenida_enviada` es la guarda atómica que impide
+enviar el correo dos veces cuando los dos avisos de una misma venta llegan en
+paralelo.
+
+**Antes de desplegar**, ejecutar en ambas bases de datos:
+
+```bash
+# Base real
+npx wrangler d1 execute legado-creditos --remote \
+  --command="ALTER TABLE licencias ADD COLUMN pais TEXT"
+npx wrangler d1 execute legado-creditos --remote \
+  --command="ALTER TABLE licencias ADD COLUMN bienvenida_enviada INTEGER NOT NULL DEFAULT 0"
+
+# Base de preview
+npx wrangler d1 execute legado-creditos-preview --remote \
+  --command="ALTER TABLE licencias ADD COLUMN pais TEXT"
+npx wrangler d1 execute legado-creditos-preview --remote \
+  --command="ALTER TABLE licencias ADD COLUMN bienvenida_enviada INTEGER NOT NULL DEFAULT 0"
+```
+
+Las filas ya existentes quedarán con `pais = NULL` y `bienvenida_enviada = 0`.
+Las licencias que ya tienen correo enviado **no recibirán un segundo correo**:
+el correo de bienvenida solo se dispara cuando llega un aviso nuevo que complete
+la fila, y esas ventas ya no generarán más avisos.
+
 ---
 
 ## Consultas útiles

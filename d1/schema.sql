@@ -116,3 +116,14 @@ CREATE TABLE IF NOT EXISTS webhooks_vistos (
   tipo       TEXT    NOT NULL,
   creado_en  INTEGER NOT NULL DEFAULT (strftime('%s','now'))
 );
+
+-- Columnas añadidas diciembre 2026 para el correo de bienvenida con clave.
+-- En bases de datos ya existentes hay que ejecutar los ALTER TABLE manualmente
+-- (ver d1/README.md → Migración de esquema — correo de bienvenida).
+-- pais: país de facturación del comprador (llega en payment.succeeded); se guarda
+--   aquí porque manejarLicenciaCreada no recibe el país y, si ese aviso llega el
+--   último, la fila ya está completa y solo hay que leer la columna.
+-- bienvenida_enviada: guarda atómica que garantiza que el correo se manda una
+--   sola vez aunque los dos avisos de la misma venta lleguen en paralelo.
+ALTER TABLE licencias ADD COLUMN pais             TEXT;
+ALTER TABLE licencias ADD COLUMN bienvenida_enviada INTEGER NOT NULL DEFAULT 0;

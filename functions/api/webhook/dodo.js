@@ -49,7 +49,7 @@ export async function onRequestPost(context) {
   if (rIdem.meta.changes === 0) return new Response('ok')
 
   try {
-    if (tipo === 'license_key.created') return await manejarLicenciaCreada(payload.data, db)
+    if (tipo === 'license_key.created') return await manejarLicenciaCreada(payload.data, db, webhookId, context.env)
     if (tipo === 'payment.succeeded')   return await manejarPagoExitoso(payload.data, db, context.env.DODO_PRODUCT_CREDITOS_200, webhookId, context.env)
     if (tipo === 'refund.succeeded')    return await manejarReembolso(payload.data, db)
 
@@ -74,7 +74,7 @@ export async function onRequestPost(context) {
 
 // ── Gestores de eventos ───────────────────────────────────────────────────────
 
-async function manejarLicenciaCreada(data, db) {
+async function manejarLicenciaCreada(data, db, webhookId, env) {
   const clave      = normalizarClave(data?.key)
   const paymentId  = data?.payment_id  ?? null
   const customerId = data?.customer_id ?? null
@@ -134,6 +134,9 @@ async function manejarLicenciaCreada(data, db) {
     .bind(clave, CREDITOS_INICIALES)
     .run()
 
+  // Paso 4: enviar correo de bienvenida si la fila ya está completa.
+  await intentarCorreoBienvenida(db, paymentId, webhookId, env)
+
   console.log(`[dodo-webhook] license_key.created procesado — …${clave.slice(-4)}`)
   return new Response('ok')
 }
@@ -167,13 +170,13 @@ export function idiomaPorPais(pais) {
 async function enviarCorreo(email, pais, idWebhook, env, txIds, dataVariables, nombreCorreo) {
   if (!email) {
     console.warn(`[dodo-webhook] correo de ${nombreCorreo} sin enviar: email del comprador no disponible`)
-    return
+    return false
   }
   const idioma = idiomaPorPais(pais)
   const transactionalId = txIds[idioma]
   if (!transactionalId || !env.LOOPS_API_KEY) {
     console.warn(`[dodo-webhook] correo de ${nombreCorreo} sin enviar: falta configuración de Loops (idioma: ${idioma})`)
-    return
+    return false
   }
   const payload = { transactionalId, email }
   if (dataVariables) payload.dataVariables = dataVariables
@@ -189,33 +192,77 @@ async function enviarCorreo(email, pais, idWebhook, env, txIds, dataVariables, n
     })
     if (res.ok) {
       console.log(`[dodo-webhook] correo de ${nombreCorreo} enviado — idioma: ${idioma}, país: ${pais ?? 'desconocido'}`)
+      return true
     } else {
       const json = await res.json().catch(() => ({}))
       console.error(`[dodo-webhook] error Loops al enviar correo de ${nombreCorreo} — status: ${res.status}, mensaje: ${json.message ?? '(sin mensaje)'}`)
+      return false
     }
   } catch (err) {
     console.error(`[dodo-webhook] excepción al enviar correo de ${nombreCorreo}:`, err?.message ?? err)
+    return false
   }
 }
 
-async function enviarCorreoCompra(email, pais, idWebhook, env) {
-  await enviarCorreo(email, pais, idWebhook, env, {
+// clave: license_key del comprador, viaja como variable de datos para la plantilla.
+async function enviarCorreoCompra(email, pais, idWebhook, env, clave) {
+  return enviarCorreo(email, pais, idWebhook, env, {
     es: env.LOOPS_TX_COMPRA_ES,
     en: env.LOOPS_TX_COMPRA_EN,
     fr: env.LOOPS_TX_COMPRA_FR,
     de: env.LOOPS_TX_COMPRA_DE,
-  }, null, 'bienvenida')
+  }, { clave }, 'bienvenida')
 }
 
 // abonados: créditos sumados en esta compra.
 // creditos: saldo total de la licencia tras el abono.
 async function enviarCorreoCreditos(email, pais, idWebhook, env, abonados, creditos) {
-  await enviarCorreo(email, pais, idWebhook, env, {
+  return enviarCorreo(email, pais, idWebhook, env, {
     es: env.LOOPS_TX_CREDITOS_ES,
     en: env.LOOPS_TX_CREDITOS_EN,
     fr: env.LOOPS_TX_CREDITOS_FR,
     de: env.LOOPS_TX_CREDITOS_DE,
   }, { abonados, creditos }, 'créditos')
+}
+
+// Envía el correo de bienvenida exactamente una vez, cuando la fila ya tiene
+// tanto license_key como email. La guarda atómica sobre bienvenida_enviada
+// impide el doble envío cuando los dos avisos de una misma venta llegan en
+// paralelo o muy seguidos.
+async function intentarCorreoBienvenida(db, paymentId, webhookId, env) {
+  if (!paymentId) return
+
+  const r = await db
+    .prepare(
+      `UPDATE licencias SET bienvenida_enviada = 1
+        WHERE payment_id = ?1 AND bienvenida_enviada = 0
+          AND license_key IS NOT NULL AND email IS NOT NULL`,
+    )
+    .bind(paymentId)
+    .run()
+
+  if (r.meta.changes === 0) return  // fila incompleta o correo ya enviado
+
+  const fila = await db
+    .prepare(`SELECT license_key, email, pais FROM licencias WHERE payment_id = ?1`)
+    .bind(paymentId)
+    .first()
+
+  if (!fila) return
+
+  const ok = await enviarCorreoCompra(fila.email, fila.pais, webhookId, env, fila.license_key)
+
+  if (!ok) {
+    console.error(`[dodo-webhook] correo de bienvenida fallido — payment_id: ${paymentId}, bienvenida_enviada revertida a 0`)
+    try {
+      await db
+        .prepare(`UPDATE licencias SET bienvenida_enviada = 0 WHERE payment_id = ?1`)
+        .bind(paymentId)
+        .run()
+    } catch (err) {
+      console.error('[dodo-webhook] no se pudo revertir bienvenida_enviada:', err)
+    }
+  }
 }
 
 async function manejarPagoExitoso(data, db, productoCreditosId, webhookId, env) {
@@ -333,33 +380,36 @@ async function manejarPagoExitoso(data, db, productoCreditosId, webhookId, env) 
     return new Response('ok')
   }
 
-  // Compra de licencia: guardar email y customer_id por payment_id.
+  // Compra de licencia: guardar email, customer_id y pais por payment_id.
   // Si la fila ya existe (license_key.created llegó antes), añadir el email.
   // Si no existe, crear placeholder con license_key = NULL para que
   // license_key.created la complete cuando llegue.
+  const pais = data?.billing?.country ?? null
+
   const rExistente = await db
     .prepare(
-      // COALESCE: si este aviso llega sin uno de los dos datos, no borra el que
+      // COALESCE: si este aviso llega sin uno de los datos, no borra el que
       // ya hubiera guardado `license_key.created`.
       `UPDATE licencias
           SET email       = COALESCE(?1, email),
-              customer_id = COALESCE(?2, customer_id)
-        WHERE payment_id = ?3`,
+              customer_id = COALESCE(?2, customer_id),
+              pais        = COALESCE(?3, pais)
+        WHERE payment_id = ?4`,
     )
-    .bind(email, customerId, paymentId)
+    .bind(email, customerId, pais, paymentId)
     .run()
 
   if (rExistente.meta.changes === 0) {
     await db
       .prepare(
-        `INSERT INTO licencias (license_key, creditos, iniciales_otorgados, estado, email, customer_id, payment_id)
-         VALUES (NULL, 0, 0, 'activa', ?1, ?2, ?3)`,
+        `INSERT INTO licencias (license_key, creditos, iniciales_otorgados, estado, email, customer_id, payment_id, pais)
+         VALUES (NULL, 0, 0, 'activa', ?1, ?2, ?3, ?4)`,
       )
-      .bind(email, customerId, paymentId)
+      .bind(email, customerId, paymentId, pais)
       .run()
   }
 
-  await enviarCorreoCompra(email, data?.billing?.country ?? null, webhookId, env)
+  await intentarCorreoBienvenida(db, paymentId, webhookId, env)
   return new Response('ok')
 }
 

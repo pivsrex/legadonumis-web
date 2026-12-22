@@ -86,7 +86,7 @@ function crearDbMock() {
       const row = store.licencias.get(pendKey)
       if (!row) return { meta: { changes: 0 } }
       row.license_key = clave
-      row.customer_id = customerId
+      row.customer_id = customerId ?? row.customer_id
       row.dodo_lic_id = dodoLicId
       store.licencias.set(clave, row)
       store.licencias.delete(pendKey)
@@ -104,7 +104,7 @@ function crearDbMock() {
       } else {
         store.licencias.set(clave, {
           license_key: clave, creditos: 0, iniciales_otorgados: 0,
-          estado: 'activa', email: null,
+          estado: 'activa', email: null, pais: null, bienvenida_enviada: 0,
           customer_id: customerId, payment_id: paymentId, dodo_lic_id: dodoLicId,
         })
       }
@@ -123,15 +123,16 @@ function crearDbMock() {
       return { meta: { changes: 0 } }
     }
 
-    // Q5 — añadir email y customer_id a la fila existente, por payment_id.
-    // El worker los guarda con COALESCE: un aviso que llegue sin uno de los dos
+    // Q5 — añadir email, customer_id y pais a la fila existente, por payment_id.
+    // El worker los guarda con COALESCE: un aviso que llegue sin uno de los datos
     // no borra el que hubiera puesto license_key.created.
     if (s.startsWith('UPDATE licencias') && s.includes('SET email') && s.includes('WHERE payment_id')) {
-      const [email, customerId, paymentId] = args
+      const [email, customerId, pais, paymentId] = args
       for (const row of store.licencias.values()) {
         if (row.payment_id === paymentId) {
           row.email       = email      ?? row.email
           row.customer_id = customerId ?? row.customer_id
+          row.pais        = pais       ?? row.pais
           return { meta: { changes: 1 } }
         }
       }
@@ -140,12 +141,38 @@ function crearDbMock() {
 
     // Q6 — insertar placeholder (payment llegó antes, clave aún desconocida)
     if (s.startsWith('INSERT INTO licencias') && s.includes('VALUES (NULL,')) {
-      const [email, customerId, paymentId] = args
+      const [email, customerId, paymentId, pais] = args
       store.licencias.set('__p:' + paymentId, {
         license_key: null, creditos: 0, iniciales_otorgados: 0,
         estado: 'activa', email, customer_id: customerId, payment_id: paymentId, dodo_lic_id: null,
+        pais, bienvenida_enviada: 0,
       })
       return { meta: { changes: 1 } }
+    }
+
+    // Q11 — guarda atómica: marcar bienvenida como enviada
+    if (s.includes('bienvenida_enviada = 1') && s.includes('AND license_key IS NOT NULL')) {
+      const [paymentId] = args
+      for (const row of store.licencias.values()) {
+        if (row.payment_id === paymentId && row.bienvenida_enviada === 0
+            && row.license_key !== null && row.email !== null) {
+          row.bienvenida_enviada = 1
+          return { meta: { changes: 1 } }
+        }
+      }
+      return { meta: { changes: 0 } }
+    }
+
+    // Q12 — revertir bienvenida_enviada a 0 si el envío falló
+    if (s.includes('bienvenida_enviada = 0') && s.includes('WHERE payment_id')) {
+      const [paymentId] = args
+      for (const row of store.licencias.values()) {
+        if (row.payment_id === paymentId) {
+          row.bienvenida_enviada = 0
+          return { meta: { changes: 1 } }
+        }
+      }
+      return { meta: { changes: 0 } }
     }
 
     // Q7 — soltar la marca de idempotencia cuando el proceso ha fallado
@@ -204,6 +231,17 @@ function crearDbMock() {
       const [clave] = args
       const row = store.licencias.get(clave)
       return row ? { creditos: row.creditos } : null
+    }
+
+    // Leer clave, email y pais para enviar el correo de bienvenida
+    if (s.includes('SELECT license_key, email, pais FROM licencias WHERE payment_id')) {
+      const [paymentId] = args
+      for (const row of store.licencias.values()) {
+        if (row.payment_id === paymentId) {
+          return { license_key: row.license_key, email: row.email, pais: row.pais }
+        }
+      }
+      return null
     }
 
     throw new Error('[MockDB] first(): SQL no reconocida: ' + s)
@@ -569,16 +607,24 @@ describe('correo de bienvenida en compra de licencia', () => {
     }
   }
 
-  it('compra desde España → fetch a Loops con transactionalId español y Idempotency-Key', async () => {
+  // Helper: enviar license_key.created + payment.succeeded en el orden indicado
+  async function compraCompleta(db, { clave, payId, email, pais, envExtra, idPago, idLicencia }) {
+    const ctxLic  = crearContexto({ id: idLicencia ?? 'wh-lic-x',  body: JSON.stringify(payloadCreada(clave, payId)),               dbMock: db, envExtra: envExtra ?? {} })
+    const ctxPago = crearContexto({ id: idPago    ?? 'wh-pago-x', body: JSON.stringify(payloadPagoLicencia(payId, email, pais)),   dbMock: db, envExtra: envExtra ?? {} })
+    return { ctxLic, ctxPago }
+  }
+
+  it('compra desde España → fetch a Loops con transactionalId español, Idempotency-Key y clave', async () => {
     const db        = crearDbMock()
     const payId     = 'pay_mail_es'
     const email     = 'es@example.com'
+    const clave     = 'clave-mail-es'
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
     global.fetch    = fetchMock
 
-    const body = JSON.stringify(payloadPagoLicencia(payId, email, 'ES'))
-    const id   = 'wh-mail-es'
-    await onRequestPost(crearContexto({ id, body, dbMock: db, envExtra: crearEnvLoops() }))
+    const { ctxLic, ctxPago } = await compraCompleta(db, { clave, payId, email, pais: 'ES', envExtra: crearEnvLoops(), idPago: 'wh-mail-es' })
+    await onRequestPost(ctxLic)
+    await onRequestPost(ctxPago)
 
     expect(fetchMock).toHaveBeenCalledOnce()
     const [url, opts] = fetchMock.mock.calls[0]
@@ -586,7 +632,8 @@ describe('correo de bienvenida en compra de licencia', () => {
     const sent = JSON.parse(opts.body)
     expect(sent.transactionalId).toBe('tx_es')
     expect(sent.email).toBe(email)
-    expect(opts.headers['Idempotency-Key']).toBe(id)
+    expect(sent.dataVariables.clave).toBe(clave)
+    expect(opts.headers['Idempotency-Key']).toBe('wh-mail-es')
   })
 
   it('compra desde Alemania → se envía el correo en alemán', async () => {
@@ -594,8 +641,9 @@ describe('correo de bienvenida en compra de licencia', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
     global.fetch    = fetchMock
 
-    const body = JSON.stringify(payloadPagoLicencia('pay_mail_de', 'de@example.com', 'DE'))
-    await onRequestPost(crearContexto({ id: 'wh-mail-de', body, dbMock: db, envExtra: crearEnvLoops() }))
+    const { ctxLic, ctxPago } = await compraCompleta(db, { clave: 'clave-de', payId: 'pay_mail_de', email: 'de@example.com', pais: 'DE', envExtra: crearEnvLoops() })
+    await onRequestPost(ctxLic)
+    await onRequestPost(ctxPago)
 
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
     expect(sent.transactionalId).toBe('tx_de')
@@ -606,8 +654,9 @@ describe('correo de bienvenida en compra de licencia', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
     global.fetch    = fetchMock
 
-    const body = JSON.stringify(payloadPagoLicencia('pay_mail_nopais', 'nopais@example.com'))
-    await onRequestPost(crearContexto({ id: 'wh-mail-nopais', body, dbMock: db, envExtra: crearEnvLoops() }))
+    const { ctxLic, ctxPago } = await compraCompleta(db, { clave: 'clave-nopais', payId: 'pay_mail_nopais', email: 'nopais@example.com', pais: undefined, envExtra: crearEnvLoops() })
+    await onRequestPost(ctxLic)
+    await onRequestPost(ctxPago)
 
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
     expect(sent.transactionalId).toBe('tx_en')
@@ -618,10 +667,96 @@ describe('correo de bienvenida en compra de licencia', () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('Network error'))
     global.fetch    = fetchMock
 
-    const body = JSON.stringify(payloadPagoLicencia('pay_mail_err', 'err@example.com', 'FR'))
-    const res  = await onRequestPost(crearContexto({ id: 'wh-mail-err', body, dbMock: db, envExtra: crearEnvLoops() }))
+    const { ctxLic, ctxPago } = await compraCompleta(db, { clave: 'clave-err', payId: 'pay_mail_err', email: 'err@example.com', pais: 'FR', envExtra: crearEnvLoops() })
+    await onRequestPost(ctxLic)
+    const res = await onRequestPost(ctxPago)
 
     expect(res.status).toBe(200)
+  })
+})
+
+describe('correo de bienvenida — unicidad, clave y orden de avisos', () => {
+  function envLoops() {
+    return {
+      LOOPS_API_KEY:      'loops_key',
+      LOOPS_TX_COMPRA_ES: 'tx_es',
+      LOOPS_TX_COMPRA_EN: 'tx_en',
+      LOOPS_TX_COMPRA_FR: 'tx_fr',
+      LOOPS_TX_COMPRA_DE: 'tx_de',
+    }
+  }
+
+  it('license_key.created primero, payment.succeeded después → sale exactamente un correo', async () => {
+    const db        = crearDbMock()
+    const clave     = 'clave-orden-ab-correo'
+    const payId     = 'pay_ab_correo'
+    const email     = 'ab@example.com'
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    await onRequestPost(crearContexto({ id: 'wh-ab-c-1', body: JSON.stringify(payloadCreada(clave, payId)),               dbMock: db, envExtra: envLoops() }))
+    await onRequestPost(crearContexto({ id: 'wh-ab-c-2', body: JSON.stringify(payloadPagoLicencia(payId, email, 'ES')),   dbMock: db, envExtra: envLoops() }))
+
+    expect(fetchMock).toHaveBeenCalledOnce()
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.dataVariables.clave).toBe(clave)
+    expect(sent.email).toBe(email)
+  })
+
+  it('payment.succeeded primero, license_key.created después → sale exactamente un correo', async () => {
+    const db        = crearDbMock()
+    const clave     = 'clave-orden-ba-correo'
+    const payId     = 'pay_ba_correo'
+    const email     = 'ba@example.com'
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    await onRequestPost(crearContexto({ id: 'wh-ba-c-1', body: JSON.stringify(payloadPagoLicencia(payId, email, 'FR')),   dbMock: db, envExtra: envLoops() }))
+    await onRequestPost(crearContexto({ id: 'wh-ba-c-2', body: JSON.stringify(payloadCreada(clave, payId)),               dbMock: db, envExtra: envLoops() }))
+
+    expect(fetchMock).toHaveBeenCalledOnce()
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.dataVariables.clave).toBe(clave)
+    expect(sent.email).toBe(email)
+  })
+
+  it('solo license_key.created sin payment.succeeded → no se envía ningún correo (falta email)', async () => {
+    const db        = crearDbMock()
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    await onRequestPost(crearContexto({ id: 'wh-solo-lic', body: JSON.stringify(payloadCreada('clave-sin-pago', 'pay_sin_pago')), dbMock: db, envExtra: envLoops() }))
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('la clave viaja en dataVariables.clave al enviar el correo', async () => {
+    const db        = crearDbMock()
+    const clave     = 'clave-data-var'
+    const payId     = 'pay_data_var'
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    global.fetch    = fetchMock
+
+    await onRequestPost(crearContexto({ id: 'wh-dv-1', body: JSON.stringify(payloadCreada(clave, payId)),                        dbMock: db, envExtra: envLoops() }))
+    await onRequestPost(crearContexto({ id: 'wh-dv-2', body: JSON.stringify(payloadPagoLicencia(payId, 'dv@example.com', 'DE')), dbMock: db, envExtra: envLoops() }))
+
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.dataVariables).toBeDefined()
+    expect(sent.dataVariables.clave).toBe(clave)
+  })
+
+  it('Loops falla → bienvenida_enviada vuelve a 0 para permitir un reintento', async () => {
+    const db        = crearDbMock()
+    const clave     = 'clave-loops-falla'
+    const payId     = 'pay_loops_falla'
+    const fetchMock = vi.fn().mockRejectedValue(new Error('Network error'))
+    global.fetch    = fetchMock
+
+    await onRequestPost(crearContexto({ id: 'wh-lf-1', body: JSON.stringify(payloadCreada(clave, payId)),                           dbMock: db, envExtra: envLoops() }))
+    await onRequestPost(crearContexto({ id: 'wh-lf-2', body: JSON.stringify(payloadPagoLicencia(payId, 'lf@example.com', 'ES')),    dbMock: db, envExtra: envLoops() }))
+
+    const fila = db.state.licencias.get(clave)
+    expect(fila?.bienvenida_enviada).toBe(0)
   })
 })
 
