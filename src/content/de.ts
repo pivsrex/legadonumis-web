@@ -47,7 +47,7 @@ export const de: Content = {
   f1_titulo: 'Jahre an Arbeit in Sekunden importieren',
   f1_desc:   'Importieren Sie Ihre Daten und Bilder automatisiert, bearbeiten Sie mehrere Exemplare zugleich und arbeiten Sie weiter, ohne von vorn zu beginnen. Zeigt eine Fotografie Vorder- und Rückseite zusammen, trennt Legado sie in zwei Bilder und richtet den Bildausschnitt für Sie aus. Ein Passwort schützt Ihre Privatsphäre zusätzlich.',
   f2_titulo: 'Eine Galerie, Ihrer Sammlung würdig',
-  f2_desc:   'Durchstöbern Sie Ihre Münzen und Banknoten in sechs Ansichten. Suchen Sie nach Stichwörtern, setzen Sie eigene Filter und prüfen Sie jede Einzelheit mit der Lupe, während Sie das Datenblatt lesen.',
+  f2_desc:   'Durchstöbern Sie Ihre Münzen und Banknoten in sechs Ansichten. Suchen Sie nach Stichwörtern, setzen Sie eigene Filter und prüfen Sie jede Einzelheit mit der Lupe, während Sie das Datenblatt lesen. Und nehmen Sie die Sammlung mit: Exportieren Sie sie in eine einzige Datei und sehen Sie sie auf Telefon oder Tablet an.',
   f3_titulo: 'Jedes Exemplar in seinem Kontext',
   f3_desc:   'Legen Sie eigene Felder an und ordnen Sie sie nach Belieben. Bestimmen und dokumentieren Sie jedes Stück gründlich, mit Hilfe der Datenbanken von Numista und OCRE (römische Münzen) und künstlicher Intelligenz. Zeigen Sie Münzen und Banknoten gemeinsam oder getrennt.',
   f4_titulo: 'Einfälle, Erinnerungen und Anmerkungen',
@@ -62,7 +62,7 @@ export const de: Content = {
   faq1_q: 'Ist Legado nur für Münz- und Banknotensammler?',
   faq1_a: 'Nein. Die Anwendung ist zwar eigens für die Numismatik gemacht (Münzen, Banknoten, Jetons, Medaillen und Siegel), doch ihr flexibles System lässt sich mühelos auch auf andere Sammelgebiete übertragen.',
   faq2_q: 'Kann ich Legado auf dem Smartphone oder Tablet nutzen?',
-  faq2_a: 'Derzeit gibt es die Anwendung ausschließlich für den Schreibtisch, für macOS (Apple Silicon) und Windows (64 Bit). Sie ist für bequemes Arbeiten an einem großen Bildschirm gedacht: ausführliche Datenblätter, Vergleich von Exemplaren, Karten und Etiketten. Eine Version für Smartphone oder Tablet gibt es noch nicht.',
+  faq2_a: 'Legado ist eine Anwendung für den Computer, ob Desktop-Rechner oder Notebook, erhältlich für Mac (Apple Silicon) und Windows (64 Bit), und für bequemes Arbeiten an einem großen Bildschirm gedacht: ausführliche Datenblätter, Vergleich von Exemplaren, Karten und Etiketten. Eine Version für Smartphone oder Tablet gibt es nicht. Ansehen lässt sie sich jedoch auch fern vom Rechner: Legado Pro exportiert eine einzige Datei mit Ihren Fotos und Daten, gedacht zum Ansehen und Zeigen der Sammlung, nicht zum Bearbeiten, die sich auf jedem Telefon oder Tablet ohne Installation und ohne Verbindung öffnet.',
   faq3_q: 'Kann ich eine vorhandene Sammlung importieren?',
   faq3_a: 'Ja. Sie können Daten aus einer Tabellenkalkulation übernehmen. Legado lässt Sie wählen, welche Spalten importiert und welchen Feldern der Anwendung sie zugeordnet werden. Danach können Sie die Angaben einzeln oder gesammelt bearbeiten. Auch Bilder lassen sich importieren und über gemeinsame Codes automatisch ihren Exemplaren zuordnen. Zeigen Ihre Fotografien Vorder- und Rückseite in einem einzigen Bild, kann Legado sie beim Import automatisch trennen.',
   faq4_q: 'Welche Angaben kann ich zu jedem Exemplar erfassen?',
@@ -122,6 +122,9 @@ export const de: Content = {
   comp_win_warning_note: 'Zeigt Windows eine Warnung? Lesen Sie das vor der Installation',
 
   asset_hero:     '/assets/Hero.mp4',
+  sc_movil_titulo: 'Ihre Sammlung überall\nansehen',
+  sc_movil_desc:   'Exportieren Sie Ihre Daten und Fotos in eine einzige Datei und öffnen Sie sie auf Telefon oder Tablet, ohne Installation und ohne Verbindung. Eine Fassung zum Ansehen, um Ihre Sammlung immer dabeizuhaben.',
+
   asset_sc1:      '/assets/FichaNumista.mp4',
   asset_sc2:      '/assets/FichaCompara.mp4',
   asset_sc3:      '/assets/FichaEtiqueta2.mp4',
@@ -134,6 +137,7 @@ export const de: Content = {
   asset_sc_consultas:  '/assets/FichaConsultas.mp4',
   sc_biblioteca_titulo: 'Sammlung und\nBibliothek verbinden',
   sc_biblioteca_desc:   'Ordnen Sie Bücher, Kataloge, Artikel und weitere Dokumente und verknüpfen Sie sie direkt mit Ihren Münzen und Banknoten, damit Sie sie immer zur Hand haben.',
+  asset_sc_movil:       '',
   asset_sc_biblioteca:  '/assets/FichaBiblio.mp4',
 
 
@@ -166,6 +170,7 @@ export const de: Content = {
         { feat: 'Vergleichsansicht für Exemplare',  basico: true, pro: true },
         { feat: 'Erkundung der Exemplare auf Karten', basico: true, pro: true },
         { feat: 'Heller Modus / Dunkler Modus',     basico: true, pro: true },
+        { feat: 'Legado Portable: Daten und Bilder auf mobilen Geräten ansehen', basico: false, pro: true },
       ],
     },
     {

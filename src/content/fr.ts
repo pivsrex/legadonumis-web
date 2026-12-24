@@ -8,7 +8,7 @@ export const fr: Content = {
   hero_sub: 'La manière élégante, simple et souple\nd’organiser, documenter et savourer vos monnaies et billets',
   hero_btn_mac: 'Télécharger',
   hero_btn_win: 'Télécharger',
-  hero_mobile_notice: 'Legado est une application de bureau.\nVisitez ce site depuis votre Mac ou votre PC\npour la télécharger.',
+  hero_mobile_notice: 'Legado est une application pour ordinateur.\nVisitez ce site depuis votre Mac ou votre PC\npour la télécharger.',
   hero_requisitos: 'macOS 13 ou version ultérieure (puce Apple) · Windows 10 ou version ultérieure (64 bits)',
 
   pasos_h2:  'Parce que votre collection\nmérite mieux\nqu’un simple inventaire',
@@ -47,7 +47,7 @@ export const fr: Content = {
   f1_titulo: 'Importez des années de travail en quelques secondes',
   f1_desc:   'Importez vos données et vos images automatiquement, modifiez plusieurs pièces à la fois et reprenez votre travail là où vous l’aviez laissé. Lorsqu’une photographie montre l’avers et le revers ensemble, Legado les sépare en deux images et les recadre pour vous. Ajoutez un mot de passe pour plus de confidentialité.',
   f2_titulo: 'Une galerie digne de votre collection',
-  f2_desc:   'Parcourez vos monnaies et billets dans six modes d’affichage. Cherchez par mots-clés, appliquez des filtres personnalisés et examinez chaque détail à la loupe tout en consultant la fiche technique.',
+  f2_desc:   'Parcourez vos monnaies et billets dans six modes d’affichage. Cherchez par mots-clés, appliquez des filtres personnalisés et examinez chaque détail à la loupe tout en consultant la fiche technique. Et emportez la collection avec vous : exportez-la dans un fichier unique et consultez-la sur votre téléphone ou votre tablette.',
   f3_titulo: 'Chaque pièce, dans son contexte',
   f3_desc:   'Ajoutez vos propres champs et rangez-les à votre goût. Identifiez et documentez chaque pièce en profondeur, avec l’aide des bases de Numista et d’OCRE (monnaie romaine) et de l’intelligence artificielle. Affichez vos monnaies et vos billets, ensemble ou séparément.',
   f4_titulo: 'Idées, rappels et annotations',
@@ -62,7 +62,7 @@ export const fr: Content = {
   faq1_q: 'Legado s’adresse-t-il uniquement aux collectionneurs de monnaies et de billets ?',
   faq1_a: 'Non. Bien qu’il soit conçu spécifiquement pour la numismatique (monnaies, billets, jetons, médailles et sceaux), son système souple s’adapte sans peine à d’autres types de collections.',
   faq2_q: 'Puis-je utiliser Legado sur mobile ou sur tablette ?',
-  faq2_a: 'Pour l’instant, l’application est exclusivement de bureau, disponible pour macOS (Apple Silicon) et Windows (64 bits). Elle est pensée pour travailler confortablement devant un grand écran : fiches détaillées, comparaison de pièces, cartes et étiquettes. Il n’existe pas encore de version pour mobile ni pour tablette.',
+  faq2_a: 'Legado est une application pour ordinateur, fixe ou portable, disponible pour Mac (Apple Silicon) et Windows (64 bits), et pensée pour travailler confortablement devant un grand écran : fiches détaillées, comparaison de pièces, cartes et étiquettes. Il n’existe pas de version pour mobile ni pour tablette. Il est en revanche possible de la consulter loin de l’ordinateur : Legado Pro exporte un fichier unique avec vos photos et vos données, conçu pour visualiser et montrer la collection, non pour la modifier, qui s’ouvre sur n’importe quel téléphone ou tablette sans rien installer et sans connexion.',
   faq3_q: 'Puis-je importer une collection existante ?',
   faq3_a: 'Oui. Vous pouvez récupérer vos données depuis un tableur. Legado vous laisse choisir quelles colonnes importer et à quels champs de l’application les associer. Vous pouvez ensuite modifier les informations une à une ou en bloc. Vous pouvez également importer des images et les attribuer automatiquement à leurs pièces, à partir de codes communs. Si vos photographies montrent l’avers et le revers sur une seule image, Legado peut les séparer automatiquement lors de l’importation.',
   faq4_q: 'Quel type d’information puis-je ajouter à chaque pièce ?',
@@ -122,6 +122,9 @@ export const fr: Content = {
   comp_win_warning_note: 'Windows affiche un avertissement ? Lisez ceci avant d’installer',
 
   asset_hero:     '/assets/Hero.mp4',
+  sc_movil_titulo: 'Consultez votre collection\noù que vous soyez',
+  sc_movil_desc:   'Exportez vos données et vos photos dans un fichier unique et ouvrez-le sur votre téléphone ou votre tablette, sans rien installer et sans connexion. Une version de consultation, pour emporter votre collection partout avec vous.',
+
   asset_sc1:      '/assets/FichaNumista.mp4',
   asset_sc2:      '/assets/FichaCompara.mp4',
   asset_sc3:      '/assets/FichaEtiqueta2.mp4',
@@ -134,6 +137,7 @@ export const fr: Content = {
   asset_sc_consultas:  '/assets/FichaConsultas.mp4',
   sc_biblioteca_titulo: 'Reliez votre collection\nà votre bibliothèque',
   sc_biblioteca_desc:   'Organisez livres, catalogues, articles et autres documents, et reliez-les directement à vos monnaies et billets pour les avoir toujours à portée de main.',
+  asset_sc_movil:       '',
   asset_sc_biblioteca:  '/assets/FichaBiblio.mp4',
 
 
@@ -166,6 +170,7 @@ export const fr: Content = {
         { feat: 'Visionneuse comparative de pièces', basico: true, pro: true },
         { feat: 'Exploration des pièces sur des cartes', basico: true, pro: true },
         { feat: 'Mode clair / Mode sombre',          basico: true, pro: true },
+        { feat: 'Legado portable : consultation des données et des images sur appareils mobiles', basico: false, pro: true },
       ],
     },
     {

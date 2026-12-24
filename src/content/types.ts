@@ -39,6 +39,8 @@ export interface Content {
   sc3_desc: string
   sc4_titulo: string
   sc4_desc: string
+  sc_movil_titulo: string
+  sc_movil_desc: string
   sc_anota_titulo: string
   sc_anota_desc: string
   sc_stats_titulo: string
@@ -119,6 +121,7 @@ export interface Content {
   url_win_warning: string
   comp_win_warning_note: string
   asset_hero: string
+  asset_sc_movil: string
   asset_sc1: string
   asset_sc2: string
   asset_sc3: string

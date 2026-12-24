@@ -87,6 +87,11 @@ export default function Showcase({ content: C }: Props) {
     { title: C.sc5_titulo,          desc: C.sc5_desc,          src: C.asset_sc5,         reverse: false },
     { title: C.sc_consultas_titulo, desc: C.sc_consultas_desc, src: C.asset_sc_consultas, reverse: true  },
     { title: C.sc_biblioteca_titulo, desc: C.sc_biblioteca_desc, src: C.asset_sc_biblioteca, reverse: false },
+    // La décima tarjeta solo aparece cuando su vídeo existe: con la ruta vacía no
+    // se dibuja, así la web se puede publicar sin esperar a tener el vídeo.
+    ...(C.asset_sc_movil
+      ? [{ title: C.sc_movil_titulo, desc: C.sc_movil_desc, src: C.asset_sc_movil, reverse: true }]
+      : []),
   ]
 
   const N = CARDS.length

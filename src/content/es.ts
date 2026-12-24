@@ -8,7 +8,7 @@ export const es: Content = {
   hero_sub: 'La manera elegante, sencilla y flexible de\norganizar, documentar y disfrutar tus monedas y billetes',
   hero_btn_mac: 'Descargar',
   hero_btn_win: 'Descargar',
-  hero_mobile_notice: 'Legado es una aplicación de escritorio.\nVisita esta web desde tu Mac o PC\npara descargarla.',
+  hero_mobile_notice: 'Legado es una aplicación para ordenador.\nVisita esta web desde tu Mac o PC\npara descargarla.',
   hero_requisitos: 'macOS 13 o superior (chip Apple) · Windows 10 o superior (64 bits)',
 
   pasos_h2:  'Porque tu colección\nmerece más que\nun simple inventario',
@@ -47,7 +47,7 @@ export const es: Content = {
   f1_titulo: 'Importa años de trabajo en segundos',
   f1_desc:   'Importa tus datos e imágenes de forma automatizada, edita múltiples ejemplares a la vez y continúa trabajando sin empezar desde cero. Si una fotografía muestra el anverso y el reverso juntos, Legado los separa en dos imágenes y las encuadra por ti. Añade una contraseña para mayor privacidad.',
   f2_titulo: 'Una galería digna de tu colección',
-  f2_desc:   'Explora tus monedas y billetes en seis modos de visualización distintos. Busca por palabras clave, aplica filtros personalizados y examina cada detalle con lupa mientras consultas su ficha técnica.',
+  f2_desc:   'Explora tus monedas y billetes en seis modos de visualización distintos. Busca por palabras clave, aplica filtros personalizados y examina cada detalle con lupa mientras consultas su ficha técnica. Y llévate la colección contigo: expórtala a un único archivo y consúltala en el móvil o la tablet.',
   f3_titulo: 'Cada ejemplar, en su contexto',
   f3_desc:   'Añade atributos y ordénalos a tu gusto. Identifica y documenta cada pieza en profundidad, con ayuda de las bases de datos de Numista y OCRE (moneda romana) y de la inteligencia artificial. Visualiza tus monedas y billetes, juntos o por separado.',
   f4_titulo: 'Ideas, recordatorios y anotaciones',
@@ -62,7 +62,7 @@ export const es: Content = {
   faq1_q: '¿Es Legado solo para coleccionistas de monedas y billetes?',
   faq1_a: 'No. Aunque está diseñado específicamente para numismática (monedas, billetes, fichas, medallas y sellos), su sistema flexible permite adaptarse fácilmente a otros tipos de colecciones.',
   faq2_q: '¿Puedo usar Legado en el móvil o la tablet?',
-  faq2_a: 'Por el momento, la aplicación es exclusivamente de escritorio, disponible para macOS (Apple Silicon) y Windows (64 bits). Está diseñada para trabajar con comodidad frente a una pantalla grande: fichas detalladas, comparación de ejemplares, mapas y etiquetas. Todavía no existe versión para móvil ni tablet.',
+  faq2_a: 'Legado es una aplicación para ordenador, de sobremesa o portátil, disponible para Mac (Apple Silicon) y Windows (64 bits), y está pensada para trabajar con comodidad frente a una pantalla grande: fichas detalladas, comparación de ejemplares, mapas y etiquetas. No existe una versión para móvil ni tablet. Sí es posible, en cambio, consultarla fuera del ordenador: Legado Pro exporta un archivo único con tus fotos y tus datos, pensado para visualizar y enseñar la colección, no para editarla, que se abre en cualquier móvil o tablet sin instalar nada y sin conexión.',
   faq3_q: '¿Puedo importar una colección existente?',
   faq3_a: 'Sí. Puedes extraer datos desde una hoja de cálculo. Legado te permite seleccionar qué columnas importar y cómo asignarlas a los campos de la aplicación. Después puedes editar la información de forma individual o en bloque. También puedes importar imágenes y asignarlas automáticamente a sus ejemplares, utilizando códigos compartidos. Si tus fotografías muestran el anverso y el reverso en una sola imagen, Legado puede separarlas automáticamente durante la importación.',
   faq4_q: '¿Qué tipo de información puedo añadir a cada ejemplar?',
@@ -122,6 +122,9 @@ export const es: Content = {
   comp_win_warning_note: '¿Windows muestra una advertencia? Lee esto antes de instalar',
 
   asset_hero:     '/assets/Hero.mp4',
+  sc_movil_titulo: 'Consulta tu colección\ndonde quieras',
+  sc_movil_desc:   'Exporta tus datos y fotos a un único archivo y ábrelo en el móvil o la tablet, sin instalar nada y sin conexión. Una versión de consulta, para llevar tu colección siempre contigo.',
+
   asset_sc1:      '/assets/FichaNumista.mp4',
   asset_sc2:      '/assets/FichaCompara.mp4',
   asset_sc3:      '/assets/FichaEtiqueta2.mp4',
@@ -134,6 +137,7 @@ export const es: Content = {
   asset_sc_consultas:  '/assets/FichaConsultas.mp4',
   sc_biblioteca_titulo: 'Conecta tu colección\ncon tu biblioteca',
   sc_biblioteca_desc:   'Organiza libros, catálogos, artículos y otros documentos, y vincúlalos directamente con tus monedas y billetes para tenerlos siempre a mano.',
+  asset_sc_movil:       '',
   asset_sc_biblioteca:  '/assets/FichaBiblio.mp4',
 
 
@@ -166,6 +170,7 @@ export const es: Content = {
         { feat: 'Visor comparativo de ejemplares',       basico: true, pro: true },
         { feat: 'Exploración de ejemplares sobre mapas', basico: true, pro: true },
         { feat: 'Modo claro / Modo oscuro',              basico: true, pro: true },
+        { feat: 'Legado portátil: consulta de datos e imágenes en dispositivos móviles', basico: false, pro: true },
       ],
     },
     {

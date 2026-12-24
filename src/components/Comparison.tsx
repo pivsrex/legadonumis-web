@@ -57,7 +57,9 @@ export default function Comparison({ content: C, lang }: Props) {
     thFeat: { padding: '20px 24px 24px', textAlign: 'left' as const, font: '400 13px/1.2 var(--font-body)', color: 'var(--ds-text-low)', borderBottom: '1px solid var(--ds-border-low)', verticalAlign: 'bottom' as const, width: '44%' },
     thPlan: { padding: '24px 24px 24px', textAlign: 'center' as const, borderBottom: '1px solid var(--ds-border-low)', verticalAlign: 'top' as const, width: '28%' },
     tr:     { borderBottom: '1px solid var(--ds-border-low)' },
-    tdFeat: { padding: '9px 24px', font: '400 14px/1.4 var(--font-body)', color: 'var(--ds-text-mid)', verticalAlign: 'middle' as const },
+    // textWrap 'balance' reparte las líneas de forma pareja en las filas que
+    // ocupan más de una, en vez de dejar la última con dos palabras sueltas.
+    tdFeat: { padding: '9px 24px', font: '400 14px/1.4 var(--font-body)', color: 'var(--ds-text-mid)', verticalAlign: 'middle' as const, textWrap: 'balance' as const },
     tdVal:  { padding: '9px 24px', textAlign: 'center' as const, verticalAlign: 'middle' as const },
     groupLabel: { padding: '24px 24px 8px', font: '500 11px/1 var(--font-body)', letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'var(--ds-accent)' },
     btnPri: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '11px 16px', minHeight: ALTO_BOTON, width: '100%', boxSizing: 'border-box' as const, borderRadius: 10, background: 'var(--ds-accent)', color: '#0a0908', border: '1px solid transparent', font: '600 14px/1.3 var(--font-display)', letterSpacing: '-0.01em', textDecoration: 'none', whiteSpace: 'pre-line' as const, textAlign: 'center' as const },
@@ -274,7 +276,7 @@ export default function Comparison({ content: C, lang }: Props) {
                 <div style={{ padding: '16px 20px 6px', font: '500 11px/1 var(--font-body)', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ds-accent)' }}>{group.label}</div>
                 {group.rows.map((row, ri) => (
                   <div key={ri} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 20px', borderBottom: '1px solid var(--ds-border-low)' }}>
-                    <span style={{ font: '400 14px/1.4 var(--font-body)', color: 'var(--ds-text-mid)', flex: 1, paddingRight: 16 }}>{row.feat}</span>
+                    <span style={{ font: '400 14px/1.4 var(--font-body)', color: 'var(--ds-text-mid)', flex: 1, paddingRight: 16, textWrap: 'balance' }}>{row.feat}</span>
                     <span style={{ textAlign: 'right', flexShrink: 0 }}>
                       <Cell value={row[tab]} />
                       {row.cta && tab === 'pro' && (

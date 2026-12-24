@@ -47,7 +47,7 @@ export const en: Content = {
   f1_titulo: 'Import years of work in seconds',
   f1_desc:   'Import your data and images automatically, edit multiple pieces at once, and pick up right where you left off. When a photograph shows obverse and reverse together, Legado splits them into two images and frames them for you. Add a password for extra privacy.',
   f2_titulo: 'A gallery worthy of your collection',
-  f2_desc:   'Browse your coins and banknotes in six different view modes. Search by keyword, apply custom filters, and zoom in on any detail with the built-in magnifier while reading the full record.',
+  f2_desc:   'Browse your coins and banknotes in six different view modes. Search by keyword, apply custom filters, and zoom in on any detail with the built-in magnifier while reading the full record. And take the collection with you: export it to a single file and view it on your phone or tablet.',
   f3_titulo: 'Every piece, in context',
   f3_desc:   'Add attributes and arrange them as you like. Identify and document each piece in depth, with help from the Numista and OCRE (Roman coinage) databases and AI. View your coins and banknotes together or separately.',
   f4_titulo: 'Ideas, reminders, and notes',
@@ -62,7 +62,7 @@ export const en: Content = {
   faq1_q: 'Is Legado only for coin and banknote collectors?',
   faq1_a: "No. While it's designed specifically for numismatics (coins, banknotes, tokens, medals and seals), its flexible system makes it easy to adapt to other types of collections.",
   faq2_q: 'Can I use Legado on my phone or tablet?',
-  faq2_a: 'For now, the app is desktop-only, available for macOS (Apple Silicon) and Windows (64-bit). It is designed for comfortable work on a large screen — detailed records, side-by-side comparison, maps, and labels. There is no mobile or tablet version yet.',
+  faq2_a: 'Legado is a computer application, desktop or laptop, available for Mac (Apple Silicon) and Windows (64-bit), and designed for comfortable work on a large screen — detailed records, side-by-side comparison, maps, and labels. There is no mobile or tablet version. You can, however, consult it away from your computer: Legado Pro exports a single file with your photos and data, meant for viewing and showing the collection, not for editing it, that opens on any phone or tablet with nothing to install and no connection.',
   faq3_q: 'Can I import an existing collection?',
   faq3_a: 'Yes. You can pull data from a spreadsheet. Legado lets you choose which columns to import and how to map them to the app\'s fields. You can then edit records individually or in bulk. You can also import images and have them assigned automatically to their corresponding pieces using shared codes. If your photographs show obverse and reverse in a single image, Legado can split them automatically as they are imported.',
   faq4_q: 'What information can I add to each piece?',
@@ -122,6 +122,9 @@ export const en: Content = {
   comp_win_warning_note: 'Does Windows show a warning? Read this before installing',
 
   asset_hero:     '/assets/Hero.mp4',
+  sc_movil_titulo: 'Consult your collection\nwherever you are',
+  sc_movil_desc:   'Export your data and photos to a single file and open it on your phone or tablet, with nothing to install and no connection. A version for viewing, to carry your collection with you at all times.',
+
   asset_sc1:      '/assets/FichaNumista.mp4',
   asset_sc2:      '/assets/FichaCompara.mp4',
   asset_sc3:      '/assets/FichaEtiqueta2.mp4',
@@ -134,6 +137,7 @@ export const en: Content = {
   asset_sc_consultas:  '/assets/FichaConsultas.mp4',
   sc_biblioteca_titulo: 'Connect your collection\nwith your library',
   sc_biblioteca_desc:   'Organise books, catalogues, articles and other documents, and link them directly to your coins and banknotes so they are always within reach.',
+  asset_sc_movil:       '',
   asset_sc_biblioteca:  '/assets/FichaBiblio.mp4',
 
 
@@ -166,6 +170,7 @@ export const en: Content = {
         { feat: 'Side-by-side comparison',   basico: true, pro: true },
         { feat: 'Explore pieces on maps',    basico: true, pro: true },
         { feat: 'Light mode / Dark mode',    basico: true, pro: true },
+        { feat: 'Legado Portable: viewing data and images on mobile devices', basico: false, pro: true },
       ],
     },
     {
